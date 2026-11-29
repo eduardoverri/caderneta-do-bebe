@@ -104,6 +104,17 @@ export type QuickNavTarget =
     }
   `],
   template: `
+    <button
+      type="button"
+      class="mobile-register-fab no-print"
+      (click)="openQuickSheet()"
+      aria-label="Registrar: abrir registro rápido de rotina"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="isOpen()">
+      <app-icon name="plus" [size]="20" [strokeWidth]="2.3" />
+      <span>Registrar</span>
+    </button>
+
     <nav
       aria-label="Navegação inferior"
       class="pwa-bottom-dock no-print">
@@ -111,6 +122,7 @@ export type QuickNavTarget =
         type="button"
         class="dock-item"
         [class.active]="activeSection === 'dashboard'"
+        [attr.aria-current]="activeSection === 'dashboard' ? 'page' : null"
         (click)="navigateTab.emit('dashboard')">
         <app-icon name="home" [size]="20" />
         <span>Hoje</span>
@@ -119,7 +131,18 @@ export type QuickNavTarget =
       <button
         type="button"
         class="dock-item"
+        [class.active]="isFeedingActive"
+        [attr.aria-current]="isFeedingActive ? 'page' : null"
+        (click)="navigateTab.emit('feeding')">
+        <app-icon name="utensils" [size]="20" />
+        <span>Alimentação</span>
+      </button>
+
+      <button
+        type="button"
+        class="dock-item"
         [class.active]="activeSection === 'health'"
+        [attr.aria-current]="activeSection === 'health' ? 'page' : null"
         (click)="navigateTab.emit('health')">
         <app-icon name="heart-pulse" [size]="20" />
         <span>Saúde</span>
@@ -127,19 +150,9 @@ export type QuickNavTarget =
 
       <button
         type="button"
-        class="dock-item dock-item-primary"
-        (click)="openQuickSheet()"
-        aria-label="Abrir registro rápido de rotina">
-        <span class="dock-fab" aria-hidden="true">
-          <app-icon name="plus" [size]="20" [strokeWidth]="2.2" />
-        </span>
-        <span>Registrar</span>
-      </button>
-
-      <button
-        type="button"
         class="dock-item"
         [class.active]="activeSection === 'development'"
+        [attr.aria-current]="activeSection === 'development' ? 'page' : null"
         (click)="navigateTab.emit('growth')">
         <app-icon name="trending-up" [size]="20" />
         <span>Crescimento</span>
@@ -149,6 +162,7 @@ export type QuickNavTarget =
         type="button"
         class="dock-item"
         [class.active]="activeSection === 'caderneta'"
+        [attr.aria-current]="activeSection === 'caderneta' ? 'page' : null"
         (click)="navigateTab.emit('caderneta')">
         <app-icon name="book" [size]="20" />
         <span>Caderneta</span>
@@ -246,10 +260,15 @@ export type QuickNavTarget =
 export class QuickActionBarComponent implements AfterViewInit {
   readonly store = inject(RoutineStore);
   @Input() activeSection = 'dashboard';
+  @Input() activeRoutineSubTab: 'sleep' | 'feeding' | 'diapers' = 'sleep';
   @Output() readonly navigateTab = new EventEmitter<QuickNavTarget>();
 
   @ViewChild('quickSheet') quickSheetRef?: ElementRef<HTMLDialogElement>;
   readonly isOpen = signal(false);
+
+  get isFeedingActive(): boolean {
+    return this.activeSection === 'routine' && this.activeRoutineSubTab === 'feeding';
+  }
 
   ngAfterViewInit(): void {
     const dialog = this.quickSheetRef?.nativeElement;

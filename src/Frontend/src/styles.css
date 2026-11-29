@@ -249,6 +249,7 @@
   --shadow-subtle: light-dark(0 1px 2px rgba(18, 33, 38, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35));
   --shadow-floating: light-dark(0 12px 32px rgba(18, 33, 38, 0.12), 0 16px 36px rgba(0, 0, 0, 0.65));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mobile-dock-height: 66px;
 }
 
 /* Fallback obrigatório para navegadores sem suporte a light-dark() */
@@ -519,10 +520,15 @@
   details.section-accordion,
   details.info-disclosure,
   .btn,
+  .mobile-register-fab,
   .status-pill,
   .topic-pill,
   .segmented-btn {
     border: 1px solid CanvasText !important;
+  }
+
+  .dock-item[aria-current="page"] {
+    border: 2px solid Highlight !important;
   }
 }
 
@@ -617,6 +623,10 @@ textarea {
 /* ==========================================================================
    App Shell (Navegação 1-Linha Desktop + Dock Rotulado Mobile)
    ========================================================================== */
+html {
+  scroll-padding-bottom: calc(var(--mobile-dock-height) + 4.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 .pwa-shell {
   min-height: 100dvh;
   background-color: var(--bg-canvas);
@@ -626,12 +636,16 @@ textarea {
 }
 
 .pwa-shell.has-bottom-dock {
-  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--mobile-dock-height) + 4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 860px) {
+  html {
+    scroll-padding-bottom: 0;
+  }
+
   .pwa-shell.has-bottom-dock {
-    padding-bottom: 0;
+    padding-block-end: 0;
   }
 }
 
@@ -845,73 +859,107 @@ textarea {
 /* Bottom Navigation Mobile (somente < 860px) */
 .pwa-bottom-dock {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  inset-block-end: 0;
+  inset-inline: 0;
   z-index: 50;
   background: var(--bg-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--border-hairline);
-  padding: 0.35rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--border-hairline);
+  padding-block-start: 0.35rem;
+  padding-block-end: max(0.45rem, env(safe-area-inset-bottom, 0px));
+  padding-inline-start: max(0.35rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.35rem, env(safe-area-inset-right, 0px));
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: end;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
   gap: 0.2rem;
 }
 
 @media (min-width: 860px) {
-  .pwa-bottom-dock {
+  .pwa-bottom-dock,
+  .mobile-register-fab {
     display: none;
   }
 }
 
 .dock-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  min-height: 50px;
-  padding: 0.25rem 0.2rem;
+  min-inline-size: 0;
+  min-block-size: 52px;
+  padding: 0.3rem 0.15rem;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-size: clamp(0.625rem, 2.8vw, 0.8125rem);
   font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: break-word;
   cursor: pointer;
-  transition: color 160ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
 }
 
-.dock-item.active {
-  color: var(--accent-primary);
+.dock-item.active,
+.dock-item[aria-current="page"] {
+  color: var(--accent-soft-ink);
+  background: var(--accent-soft);
   font-weight: 700;
+}
+
+.dock-item.active::before,
+.dock-item[aria-current="page"]::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 22%;
+  block-size: 2.5px;
+  border-radius: 999px;
+  background: var(--accent-primary);
 }
 
 .dock-item:active {
   transform: scale(0.95);
 }
 
-.dock-item-primary {
-  color: var(--accent-primary);
-  font-weight: 700;
-}
-
-.dock-fab {
-  width: 40px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--accent-primary);
-  color: var(--accent-primary-ink);
+/* Botão Flutuante "Registrar" na margem inferior direita (somente mobile < 860px) */
+.mobile-register-fab {
+  position: fixed;
+  inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  inset-block-end: calc(var(--mobile-dock-height) + 0.85rem + env(safe-area-inset-bottom, 0px));
+  z-index: 55;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+  gap: 0.45rem;
+  min-block-size: 48px;
+  min-inline-size: 48px;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: var(--shadow-floating);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
 
-.dock-item-primary:active .dock-fab {
-  transform: scale(0.92);
+.mobile-register-fab:hover {
+  background: var(--accent-primary-hover);
+}
+
+.mobile-register-fab:active {
+  transform: scale(0.95);
 }
 
 /* ==========================================================================
@@ -1810,8 +1858,9 @@ dialog.sheet-dialog::backdrop {
     display: none !important;
   }
 
-  .pwa-shell {
-    padding-bottom: 0;
+  .pwa-shell,
+  .pwa-shell.has-bottom-dock {
+    padding-block-end: 0;
   }
 
   body {

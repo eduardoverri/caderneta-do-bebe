@@ -426,6 +426,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
       @if (authService.isAuthenticated() && babyStore.hasBabies()) {
         <app-quick-action-bar
           [activeSection]="activeSection()"
+          [activeRoutineSubTab]="routineSubTab()"
           (navigateTab)="openQuickTarget($event)" />
       }
     </div>
