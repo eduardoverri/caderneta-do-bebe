@@ -19,11 +19,13 @@ export class MilestonesComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const babyId = this.babyStore.selectedBabyId();
-    if (babyId) {
+    if (babyId && this.routineStore.milestones().length === 0) {
       await this.loadingOverlay.runWithLoading(
         () => this.routineStore.refreshMilestones(babyId),
         'Carregando marcos do desenvolvimento...'
       );
+    } else if (babyId) {
+      void this.routineStore.refreshMilestones(babyId);
     }
   }
 }

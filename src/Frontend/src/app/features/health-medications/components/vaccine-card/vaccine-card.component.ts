@@ -4,185 +4,286 @@ import { DatePipe } from '@angular/common';
 import { BabyStore, VaccineRecord, CampaignVaccineRecord } from '../../../../core/state/baby.store';
 import { RoutineStore } from '../../../../core/state/routine.store';
 import { OfficialReferenceComponent } from '../../../../shared/components/official-reference/official-reference.component';
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-vaccine-card',
   standalone: true,
-  imports: [FormsModule, DatePipe, OfficialReferenceComponent],
+  imports: [FormsModule, DatePipe, OfficialReferenceComponent, IconComponent],
+  styles: [`
+    .vaccine-row {
+      padding: 0.85rem 0;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .vaccine-row:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .vaccine-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .vaccine-age {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .vaccine-name {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .vaccine-status-btn {
+      cursor: pointer;
+      transition: opacity 150ms var(--ease-out);
+    }
+
+    .vaccine-meta {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.75rem;
+    }
+
+    .vaccine-edit-drawer {
+      background: var(--bg-surface-subtle);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-top: 0.25rem;
+    }
+
+    .ref-img {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+  `],
   template: `
-    <div class="card">
-      <!-- Barra Superior de Resumo e Filtros Rápidos -->
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.85rem;">
-        <div>
-          <h3 class="section-title" style="margin-bottom: 0.15rem;">
-            <span aria-hidden="true">💉</span>
-            <span>Calendário Nacional de Vacinação</span>
-          </h3>
-          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-            <span class="badge badge-diaper">✅ {{ appliedCount() }} Aplicadas</span>
-            <span class="badge badge-milestone">🗓️ {{ pendingCount() }} Pendentes</span>
-            <span class="badge badge-sleep">📢 {{ (babyStore.activeBaby().campaignVaccines || []).length }} Campanhas</span>
+    <div class="stack">
+      <section class="surface">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Calendário Nacional de Vacinação</h2>
+            <p class="section-subtitle tabular">
+              {{ appliedCount() }} aplicadas · {{ pendingCount() }} pendentes · {{ (babyStore.activeBaby().campaignVaccines || []).length }} campanhas
+            </p>
+          </div>
+
+          <div class="segmented-bar" role="tablist" aria-label="Filtrar vacinas por idade">
+            <button
+              type="button"
+              role="tab"
+              class="segmented-btn"
+              [attr.aria-selected]="filterGroup() === 'ALL'"
+              [class.active]="filterGroup() === 'ALL'"
+              (click)="filterGroup.set('ALL')">
+              Todas ({{ babyStore.activeBaby().vaccines.length }})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="segmented-btn"
+              [attr.aria-selected]="filterGroup() === 'ATE_12_MESES'"
+              [class.active]="filterGroup() === 'ATE_12_MESES'"
+              (click)="filterGroup.set('ATE_12_MESES')">
+              Até 12 meses
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="segmented-btn"
+              [attr.aria-selected]="filterGroup() === 'APOS_12_MESES'"
+              [class.active]="filterGroup() === 'APOS_12_MESES'"
+              (click)="filterGroup.set('APOS_12_MESES')">
+              12 meses ou mais
+            </button>
           </div>
         </div>
 
-        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-          <button type="button" class="btn" style="min-height: 32px; font-size: 0.78rem;" [class.btn-sleep]="filterGroup() === 'ALL'" (click)="filterGroup.set('ALL')">
-            Todas ({{ babyStore.activeBaby().vaccines.length }})
-          </button>
-          <button type="button" class="btn" style="min-height: 32px; font-size: 0.78rem;" [class.btn-sleep]="filterGroup() === 'ATE_12_MESES'" (click)="filterGroup.set('ATE_12_MESES')">
-            Até 12 meses
-          </button>
-          <button type="button" class="btn" style="min-height: 32px; font-size: 0.78rem;" [class.btn-sleep]="filterGroup() === 'APOS_12_MESES'" (click)="filterGroup.set('APOS_12_MESES')">
-            ≥ 12 meses
-          </button>
-        </div>
-      </div>
-
-      <!-- Grade Enxuta das 29 Vacinas -->
-      <div class="grid-2" style="margin-bottom: 1rem;">
-        @for (vac of filteredVaccines(); track vac.code) {
-          <div class="card-elevated" style="display: flex; flex-direction: column; gap: 0.4rem; padding: 0.7rem 0.85rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-              <div style="min-width: 0;">
-                <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 800; text-transform: uppercase;">
-                  {{ vac.ageGroupSection || (vac.recommendedMonth === 0 ? 'Ao nascer' : vac.recommendedMonth + ' meses') }} • {{ vac.doseLabel || 'Dose' }}
+        <div class="clean-list">
+          @for (vac of filteredVaccines(); track vac.code) {
+            <div class="vaccine-row">
+              <div class="vaccine-main">
+                <div style="min-width: 0;">
+                  <div class="vaccine-age">
+                    {{ vac.ageGroupSection || (vac.recommendedMonth === 0 ? 'Ao nascer' : vac.recommendedMonth + ' meses') }} · {{ vac.doseLabel || 'Dose' }}
+                  </div>
+                  <div class="vaccine-name">{{ vac.name }}</div>
                 </div>
-                <div style="font-weight: 800; font-size: 0.9rem;">{{ vac.name }}</div>
+
+                <div class="row" style="gap: 0.35rem;">
+                  <button
+                    type="button"
+                    class="status-pill vaccine-status-btn"
+                    [style.opacity]="savingVaccineCode() === vac.code ? '0.6' : '1'"
+                    [disabled]="savingVaccineCode() === vac.code"
+                    [class.ok]="vac.status === 'Applied'"
+                    [class.critical]="vac.status === 'Overdue'"
+                    [class.warning]="vac.status !== 'Applied' && vac.status !== 'Overdue'"
+                    (click)="toggleVaccineStatus(vac)"
+                    [title]="vac.status === 'Applied' ? 'Alternar para pendente' : 'Marcar como aplicada hoje'">
+                    <app-icon
+                      [name]="vac.status === 'Applied' ? 'check-circle' : (vac.status === 'Overdue' ? 'alert-triangle' : 'calendar')"
+                      [size]="14" />
+                    <span>{{ vac.status === 'Applied' ? 'Aplicada' : (vac.status === 'Overdue' ? 'Em atraso' : 'Pendente') }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-icon"
+                    (click)="openEditVaccine(vac)"
+                    [attr.aria-label]="editingVaccineCode() === vac.code ? 'Fechar edição' : 'Editar detalhes da vacina'"
+                    title="Editar detalhes">
+                    <app-icon [name]="editingVaccineCode() === vac.code ? 'x' : 'edit'" [size]="15" />
+                  </button>
+                </div>
               </div>
-              <div style="display: flex; align-items: center; gap: 0.3rem; flex-shrink: 0;">
-                <button
-                  type="button"
-                  class="badge"
-                  style="cursor: pointer; font: inherit;"
-                  [style.opacity]="savingVaccineCode() === vac.code ? '0.6' : '1'"
-                  [disabled]="savingVaccineCode() === vac.code"
-                  [class]="vac.status === 'Applied' ? 'badge-diaper' : (vac.status === 'Overdue' ? 'badge-health' : 'badge-milestone')"
-                  (click)="toggleVaccineStatus(vac)"
-                  [title]="vac.status === 'Applied' ? 'Clique para alternar para Pendente' : 'Clique para marcar como Aplicada com a data atual'">
-                  {{ vac.status === 'Applied' ? '✅ Aplicada' : (vac.status === 'Overdue' ? '⚠️ Atrasada' : '🗓️ Pendente') }}
-                </button>
-                <button
-                  type="button"
-                  class="btn"
-                  style="min-height: 28px; padding: 0.15rem 0.45rem; font-size: 0.72rem;"
-                  (click)="openEditVaccine(vac)"
-                  title="Registrar ou alterar dados desta vacina">
-                  {{ editingVaccineCode() === vac.code ? '✕' : '✏️' }}
-                </button>
-              </div>
+
+              @if (vac.status === 'Applied' || vac.lot || vac.healthUnit || vac.laboratory) {
+                <div class="vaccine-meta tabular">
+                  @if (vac.appliedAt) { <span>Data: <strong>{{ vac.appliedAt | date:'dd/MM/yyyy' }}</strong></span> }
+                  @if (vac.lot) { <span>Lote: <strong>{{ vac.lot }}</strong></span> }
+                  @if (vac.laboratory) { <span>Laboratório: <strong>{{ vac.laboratory }}</strong></span> }
+                  @if (vac.healthUnit) { <span>Unidade: <strong>{{ vac.healthUnit }}</strong></span> }
+                </div>
+              }
+
+              @if (editingVaccineCode() === vac.code) {
+                <div class="vaccine-edit-drawer stack-sm">
+                  @if (vac.diseasesPrevented) {
+                    <p class="text-sm text-secondary">
+                      <strong>Doenças evitadas:</strong> {{ vac.diseasesPrevented }}
+                    </p>
+                  }
+                  <div class="grid-3">
+                    <div class="field">
+                      <label class="field-label">Situação</label>
+                      <select class="input-field" [(ngModel)]="editForm.status">
+                        <option value="Pending">Pendente</option>
+                        <option value="Applied">Aplicada</option>
+                        <option value="Overdue">Em atraso</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Data</label>
+                      <input type="date" class="input-field" [(ngModel)]="editForm.appliedAt" />
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Lote</label>
+                      <input type="text" class="input-field" [(ngModel)]="editForm.lot" placeholder="Ex.: 2401A" />
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Laboratório</label>
+                      <input type="text" class="input-field" [(ngModel)]="editForm.laboratory" placeholder="Bio-Manguinhos / Butantan" />
+                    </div>
+                    <div class="field">
+                      <label class="field-label">Unidade (UBS)</label>
+                      <input type="text" class="input-field" [(ngModel)]="editForm.healthUnit" placeholder="UBS Centro" />
+                    </div>
+                  </div>
+                  <div class="row" style="justify-content: flex-end; margin-top: 0.35rem;">
+                    <button type="button" class="btn btn-sm btn-ghost" (click)="editingVaccineCode.set(null)">
+                      Cancelar
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary" (click)="saveVaccine(vac.code)">
+                      Salvar vacina
+                    </button>
+                  </div>
+                </div>
+              }
             </div>
+          }
+        </div>
 
-            @if (vac.status === 'Applied' || vac.lot || vac.healthUnit || vac.laboratory) {
-              <div style="font-size: 0.74rem; color: var(--text-secondary); border-top: 1px dashed var(--border-subtle); padding-top: 0.3rem;">
-                @if (vac.appliedAt) { <span>📅 <strong>{{ vac.appliedAt | date:'dd/MM/yyyy' }}</strong> • </span> }
-                @if (vac.lot) { <span>Lote: <strong>{{ vac.lot }}</strong> • </span> }
-                @if (vac.laboratory) { <span>Lab.: <strong>{{ vac.laboratory }}</strong> • </span> }
-                @if (vac.healthUnit) { <span>UBS: <strong>{{ vac.healthUnit }}</strong></span> }
-              </div>
-            }
-
-            @if (editingVaccineCode() === vac.code) {
-              <div class="card" style="margin-top: 0.25rem; padding: 0.65rem; border-left: 3px solid var(--cat-diaper);">
-                @if (vac.diseasesPrevented) {
-                  <div style="font-size: 0.74rem; color: var(--text-secondary); margin-bottom: 0.45rem;">
-                    🛡️ <strong>Doenças evitadas:</strong> {{ vac.diseasesPrevented }}
-                  </div>
-                }
-                <div class="grid-2" style="gap: 0.45rem;">
-                  <div>
-                    <label style="font-size: 0.72rem; font-weight: 700;">Situação</label>
-                    <select class="input-field" [(ngModel)]="editForm.status">
-                      <option value="Pending">🗓️ Pendente</option>
-                      <option value="Applied">✅ Aplicada</option>
-                      <option value="Overdue">⚠️ Em atraso</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style="font-size: 0.72rem; font-weight: 700;">Data</label>
-                    <input type="date" class="input-field" [(ngModel)]="editForm.appliedAt" />
-                  </div>
-                  <div>
-                    <label style="font-size: 0.72rem; font-weight: 700;">Lote</label>
-                    <input type="text" class="input-field" [(ngModel)]="editForm.lot" placeholder="Ex: 2401A" />
-                  </div>
-                  <div>
-                    <label style="font-size: 0.72rem; font-weight: 700;">Laboratório</label>
-                    <input type="text" class="input-field" [(ngModel)]="editForm.laboratory" placeholder="Bio-Manguinhos / Butantan" />
-                  </div>
-                  <div>
-                    <label style="font-size: 0.72rem; font-weight: 700;">Unidade (UBS)</label>
-                    <input type="text" class="input-field" [(ngModel)]="editForm.healthUnit" placeholder="UBS Centro" />
-                  </div>
-                </div>
-                <div style="display: flex; justify-content: flex-end; gap: 0.4rem; margin-top: 0.55rem;">
-                  <button type="button" class="btn" style="min-height: 30px; font-size: 0.75rem;" (click)="editingVaccineCode.set(null)">
-                    Cancelar
-                  </button>
-                  <button type="button" class="btn btn-diaper" style="min-height: 30px; font-size: 0.75rem;" (click)="saveVaccine(vac.code)">
-                    💾 Salvar Vacina
-                  </button>
-                </div>
-              </div>
-            }
+        <details class="info-disclosure">
+          <summary>Quadro oficial do Calendário Nacional e orientações (p. 15, 104 e 105)</summary>
+          <div class="info-disclosure-body">
+            <p class="prose">
+              Amamentar durante a aplicação da vacina ajuda a deixar a criança mais tranquila (p. 15).
+            </p>
+            <div class="grid-2">
+              <img src="imagens/p106_pag104_calendario_nacional_vacinacao.jpg" alt="Calendário Nacional de Vacinação pág. 104" class="ref-img" loading="lazy" />
+              <img src="imagens/p107_pag105_registro_aplicacao_vacinas.jpg" alt="Registro da Aplicação das Vacinas pág. 105" class="ref-img" loading="lazy" />
+            </div>
+            <app-official-reference page="p. 15, 104, 105 e 106" />
           </div>
-        }
-      </div>
+        </details>
+      </section>
 
-      <!-- Acordeão para Outras Vacinas e Campanhas (pág. 106) -->
       <details class="section-accordion">
-        <summary>📢 Outras Vacinas e Campanhas (Influenza, Covid-19, Multivacinação — pág. 106)</summary>
-        <div class="section-accordion-body">
-          <div class="grid-3" style="gap: 0.5rem; margin-bottom: 0.65rem;">
-            <div>
-              <label style="font-size: 0.74rem; font-weight: 700;">Vacina / Campanha</label>
-              <input type="text" class="input-field" [(ngModel)]="campaignForm.vaccineName" placeholder="Ex: Influenza / Covid-19" />
+        <summary>Outras vacinas e campanhas (Influenza, Covid-19, Multivacinação · p. 106)</summary>
+        <div class="section-accordion-body stack">
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label">Vacina / campanha</label>
+              <input type="text" class="input-field" [(ngModel)]="campaignForm.vaccineName" placeholder="Ex.: Influenza / Covid-19" />
             </div>
-            <div>
-              <label style="font-size: 0.74rem; font-weight: 700;">Dose</label>
-              <input type="text" class="input-field" [(ngModel)]="campaignForm.dose" placeholder="Ex: 1ª Dose / Anual" />
+            <div class="field">
+              <label class="field-label">Dose</label>
+              <input type="text" class="input-field" [(ngModel)]="campaignForm.dose" placeholder="Ex.: 1ª dose / anual" />
             </div>
-            <div>
-              <label style="font-size: 0.74rem; font-weight: 700;">Data</label>
+            <div class="field">
+              <label class="field-label">Data</label>
               <input type="date" class="input-field" [(ngModel)]="campaignForm.date" />
             </div>
-            <div>
-              <label style="font-size: 0.74rem; font-weight: 700;">Lote</label>
-              <input type="text" class="input-field" [(ngModel)]="campaignForm.lot" placeholder="Lote / Fab." />
+            <div class="field">
+              <label class="field-label">Lote</label>
+              <input type="text" class="input-field" [(ngModel)]="campaignForm.lot" placeholder="Lote / fabricante" />
             </div>
-            <div>
-              <label style="font-size: 0.74rem; font-weight: 700;">Unidade</label>
+            <div class="field">
+              <label class="field-label">Unidade</label>
               <input type="text" class="input-field" [(ngModel)]="campaignForm.healthUnit" placeholder="UBS" />
             </div>
           </div>
 
-          <button type="button" class="btn btn-sleep" style="min-height: 34px; font-size: 0.8rem; margin-bottom: 0.75rem;" (click)="addCampaignVaccine()">
-            ➕ Registrar Vacina de Campanha
-          </button>
+          <div>
+            <button type="button" class="btn btn-primary btn-sm" (click)="addCampaignVaccine()">
+              <app-icon name="plus" [size]="15" />
+              <span>Registrar vacina de campanha</span>
+            </button>
+          </div>
 
           @if ((babyStore.activeBaby().campaignVaccines || []).length > 0) {
-            <div style="overflow-x: auto;">
-              <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+            <div class="table-wrap">
+              <table class="data-table">
                 <thead>
-                  <tr style="border-bottom: 2px solid var(--border-strong); text-align: left;">
-                    <th style="padding: 0.4rem;">Vacina</th>
-                    <th style="padding: 0.4rem;">Dose</th>
-                    <th style="padding: 0.4rem;">Data</th>
-                    <th style="padding: 0.4rem;">Lote</th>
-                    <th style="padding: 0.4rem;">Unidade</th>
-                    <th style="padding: 0.4rem;">Ação</th>
+                  <tr>
+                    <th>Vacina</th>
+                    <th>Dose</th>
+                    <th>Data</th>
+                    <th>Lote</th>
+                    <th>Unidade</th>
+                    <th style="text-align: right;">Ação</th>
                   </tr>
                 </thead>
                 <tbody>
                   @for (cv of babyStore.activeBaby().campaignVaccines; track cv.id) {
-                    <tr style="border-bottom: 1px solid var(--border-subtle);">
-                      <td style="padding: 0.4rem; font-weight: 700;">{{ cv.vaccineName }}</td>
-                      <td style="padding: 0.4rem;">{{ cv.dose }}</td>
-                      <td style="padding: 0.4rem;">{{ cv.date }}</td>
-                      <td style="padding: 0.4rem;">{{ cv.lot }}</td>
-                      <td style="padding: 0.4rem;">{{ cv.healthUnit }}</td>
-                      <td style="padding: 0.4rem;">
-                        <button type="button" class="btn" style="min-height: 26px; padding: 0.1rem 0.45rem; font-size: 0.72rem;" (click)="deleteCampaign(cv.id)">
-                          🗑️
+                    <tr>
+                      <td style="font-weight: 600;">{{ cv.vaccineName }}</td>
+                      <td>{{ cv.dose }}</td>
+                      <td class="tabular">{{ cv.date }}</td>
+                      <td class="tabular">{{ cv.lot }}</td>
+                      <td>{{ cv.healthUnit }}</td>
+                      <td style="text-align: right;">
+                        <button
+                          type="button"
+                          class="btn btn-icon"
+                          style="color: var(--semantic-critical);"
+                          (click)="deleteCampaign(cv.id)"
+                          aria-label="Excluir vacina de campanha">
+                          <app-icon name="trash" [size]="15" />
                         </button>
                       </td>
                     </tr>
@@ -191,21 +292,6 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
               </table>
             </div>
           }
-        </div>
-      </details>
-
-      <!-- Quadro Ilustrado Oficial e Orientações Recolhidos sob Demanda -->
-      <details class="info-disclosure">
-        <summary>💡 Quadro Oficial do Calendário Nacional e Orientações (pág. 15, 104 e 105)</summary>
-        <div class="info-disclosure-body">
-          <p style="margin-bottom: 0.6rem;">
-            Amamentar durante a aplicação da vacina ajuda a deixar a criança mais tranquila (pág. 15).
-          </p>
-          <div class="grid-2">
-            <img src="imagens/p106_pag104_calendario_nacional_vacinacao.jpg" alt="Calendário Nacional de Vacinação pág. 104" style="width: 100%; border-radius: 8px; border: 1px solid var(--border-subtle);" loading="lazy" />
-            <img src="imagens/p107_pag105_registro_aplicacao_vacinas.jpg" alt="Registro da Aplicação das Vacinas pág. 105" style="width: 100%; border-radius: 8px; border: 1px solid var(--border-subtle);" loading="lazy" />
-          </div>
-          <app-official-reference page="p. 15, 104, 105 e 106" />
         </div>
       </details>
     </div>

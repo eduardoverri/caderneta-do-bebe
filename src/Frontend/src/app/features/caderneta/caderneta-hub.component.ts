@@ -18,6 +18,7 @@ import {
 } from '../../core/state/baby.store';
 import { RoutineStore } from '../../core/state/routine.store';
 import { OfficialReferenceComponent } from '../../shared/components/official-reference/official-reference.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 type CadernetaSectionTab =
   | 'identificacao'
@@ -29,78 +30,179 @@ type CadernetaSectionTab =
 @Component({
   selector: 'app-caderneta-hub',
   standalone: true,
-  imports: [FormsModule, DatePipe, OfficialReferenceComponent],
+  imports: [FormsModule, DatePipe, OfficialReferenceComponent, IconComponent],
+  styles: [`
+    .caderneta-masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .caderneta-title {
+      font-family: var(--font-editorial);
+      font-size: clamp(1.5rem, 2.8vw, 2rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .odontogram-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 560px) {
+      .odontogram-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .tooth-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.6rem 0.4rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: center;
+      font-size: var(--text-sm);
+      transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+    }
+
+    .tooth-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-subtle);
+    }
+
+    .tooth-btn.erupted {
+      border-color: var(--semantic-ok);
+      background: var(--semantic-ok-bg);
+      color: var(--semantic-ok-ink);
+    }
+
+    .tooth-btn.decayed {
+      border-color: var(--semantic-critical);
+      background: var(--semantic-critical-bg);
+      color: var(--semantic-critical-ink);
+    }
+
+    .guide-img {
+      width: 100%;
+      max-width: 440px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      display: block;
+    }
+
+    .sub-heading {
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+  `],
   template: `
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
-      <!-- Cabeçalho Oficial da Caderneta da Criança -->
-      <section class="card" style="border-left: 5px solid var(--cat-sleep);">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-          <div>
-            <h2 class="section-title" style="margin-bottom: 0.15rem;">
-              <span aria-hidden="true">📘</span>
-              <span>Caderneta da Criança — Passaporte da Cidadania (5ª Edição)</span>
-            </h2>
-            <p style="font-size: 0.84rem; color: var(--text-secondary);">
-              Prontuário integral de <strong>{{ babyStore.activeBaby().name }}</strong> dividido em módulos recolhíveis para leitura limpa.
-            </p>
-          </div>
-          <app-official-reference page="Caderneta da Criança (5ª ed., 2022), Parte I (p. 4–66) e Parte II (p. 68–108)" />
+    <div class="stack">
+      <header class="caderneta-masthead">
+        <div>
+          <h1 class="caderneta-title">Caderneta da Criança</h1>
+          <p class="section-subtitle">
+            Passaporte da Cidadania de <strong>{{ babyStore.activeBaby().name }}</strong> · 5ª edição oficial do Ministério da Saúde
+          </p>
         </div>
+        <app-official-reference page="Parte I (p. 4–66) e Parte II (p. 68–108)" />
+      </header>
 
-        <!-- Sub-navegação interna da Caderneta -->
-        <div class="segmented-bar" style="margin-top: 0.85rem; margin-bottom: 0;">
-          <button type="button" class="segmented-btn" [class.active]="subTab() === 'identificacao'" (click)="subTab.set('identificacao')">
-            🪪 1. Identificação &amp; Social
-          </button>
-          <button type="button" class="segmented-btn" [class.active]="subTab() === 'prenatal'" (click)="subTab.set('prenatal')">
-            🤰 2. Pré-Natal, Parto &amp; Triagens
-          </button>
-          <button type="button" class="segmented-btn" [class.active]="subTab() === 'consultas'" (click)="subTab.set('consultas')">
-            🩺 3. 10 Consultas &amp; Agenda
-          </button>
-          <button type="button" class="segmented-btn" [class.active]="subTab() === 'odonto_supl'" (click)="subTab.set('odonto_supl')">
-            🦷 4. Odonto &amp; Suplementos
-          </button>
-          <button type="button" class="segmented-btn" [class.active]="subTab() === 'guias'" (click)="subTab.set('guias')">
-            📚 5. Guias Ilustrados
-          </button>
-        </div>
-      </section>
+      <div class="tabs-underline" role="tablist" aria-label="Seções da Caderneta da Criança">
+        <button
+          type="button"
+          role="tab"
+          class="tab-underline-btn"
+          [attr.aria-selected]="subTab() === 'identificacao'"
+          [class.active]="subTab() === 'identificacao'"
+          (click)="subTab.set('identificacao')">
+          Identificação e social
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-underline-btn"
+          [attr.aria-selected]="subTab() === 'prenatal'"
+          [class.active]="subTab() === 'prenatal'"
+          (click)="subTab.set('prenatal')">
+          Pré-natal, parto e triagens
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-underline-btn"
+          [attr.aria-selected]="subTab() === 'consultas'"
+          [class.active]="subTab() === 'consultas'"
+          (click)="subTab.set('consultas')">
+          10 consultas e agenda
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-underline-btn"
+          [attr.aria-selected]="subTab() === 'odonto_supl'"
+          [class.active]="subTab() === 'odonto_supl'"
+          (click)="subTab.set('odonto_supl')">
+          Odonto e suplementos
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-underline-btn"
+          [attr.aria-selected]="subTab() === 'guias'"
+          [class.active]="subTab() === 'guias'"
+          (click)="subTab.set('guias')">
+          Guias ilustrados
+        </button>
+      </div>
 
-      <!-- =========================================================================
-           ABA 1: IDENTIFICAÇÃO (p. 4), MUDANÇAS DE ENDEREÇO (p. 5), ASSISTÊNCIA SOCIAL (p. 6-7), ESCOLA (p. 8-9) & DIREITOS (p. 10-13)
-           ========================================================================= -->
+      <!-- ABA 1: IDENTIFICAÇÃO, ENDEREÇO, ASSISTÊNCIA SOCIAL, ESCOLA E DIREITOS -->
       @if (subTab() === 'identificacao') {
-        <details class="section-accordion" name="caderneta-tab-1" open>
-          <summary>🪪 Identificação da Criança (Página 4)</summary>
-          <div class="accordion-body">
-            <div class="grid-3" style="gap: 0.75rem;">
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nome completo da criança</label>
+        <details class="section-accordion" open>
+          <summary>Identificação da criança (p. 4)</summary>
+          <div class="accordion-body stack">
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label">Nome completo da criança</label>
                 <input type="text" [(ngModel)]="babyName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Data de nascimento</label>
+              <div class="field">
+                <label class="field-label">Data de nascimento</label>
                 <input type="date" [(ngModel)]="babyBirthDate" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Município de nascimento</label>
+              <div class="field">
+                <label class="field-label">Município de nascimento</label>
                 <input type="text" [(ngModel)]="identification.birthMunicipality" placeholder="Ex.: São Paulo - SP" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nome da mãe</label>
+              <div class="field">
+                <label class="field-label">Nome da mãe</label>
                 <input type="text" [(ngModel)]="identification.motherName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nome do pai</label>
+              <div class="field">
+                <label class="field-label">Nome do pai</label>
                 <input type="text" [(ngModel)]="identification.fatherName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nome do responsável</label>
+              <div class="field">
+                <label class="field-label">Nome do responsável</label>
                 <input type="text" [(ngModel)]="identification.guardianName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Raça / Cor</label>
+              <div class="field">
+                <label class="field-label">Raça / cor</label>
                 <select [(ngModel)]="identification.raceColor">
                   <option value="Branca">Branca</option>
                   <option value="Preta">Preta</option>
@@ -109,107 +211,119 @@ type CadernetaSectionTab =
                   <option value="Indígena">Indígena</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Etnia (povos indígenas)</label>
+              <div class="field">
+                <label class="field-label">Etnia (povos indígenas)</label>
                 <input type="text" [(ngModel)]="identification.ethnicity" placeholder="Se aplicável" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Tipo Sanguíneo</label>
+              <div class="field">
+                <label class="field-label">Tipo sanguíneo</label>
                 <input type="text" [(ngModel)]="babyBloodType" placeholder="Ex.: O+" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Cartão Nacional de Saúde (CNS)</label>
-                <input type="text" [(ngModel)]="identification.cnsNumber" placeholder="15 dígitos do Cartão SUS" />
+              <div class="field">
+                <label class="field-label">Cartão Nacional de Saúde (CNS)</label>
+                <input type="text" class="tabular" [(ngModel)]="identification.cnsNumber" placeholder="15 dígitos do Cartão SUS" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nº Declaração de Nascido Vivo (DNV)</label>
-                <input type="text" [(ngModel)]="identification.dnvNumber" />
+              <div class="field">
+                <label class="field-label">Nº Declaração de Nascido Vivo (DNV)</label>
+                <input type="text" class="tabular" [(ngModel)]="identification.dnvNumber" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nº Registro Civil de Nascimento (RCN)</label>
-                <input type="text" [(ngModel)]="identification.birthCertificateNumber" />
+              <div class="field">
+                <label class="field-label">Nº Registro Civil de Nascimento (RCN)</label>
+                <input type="text" class="tabular" [(ngModel)]="identification.birthCertificateNumber" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Número do CPF da criança</label>
-                <input type="text" [(ngModel)]="identification.cpf" placeholder="000.000.000-00" />
+              <div class="field">
+                <label class="field-label">CPF da criança</label>
+                <input type="text" class="tabular" [(ngModel)]="identification.cpf" placeholder="000.000.000-00" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Endereço residencial</label>
+              <div class="field">
+                <label class="field-label">Endereço residencial</label>
                 <input type="text" [(ngModel)]="identification.address" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Ponto de referência</label>
+              <div class="field">
+                <label class="field-label">Ponto de referência</label>
                 <input type="text" [(ngModel)]="identification.referencePoint" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Telefone</label>
-                <input type="text" [(ngModel)]="identification.phone" />
+              <div class="field">
+                <label class="field-label">Telefone</label>
+                <input type="text" class="tabular" [(ngModel)]="identification.phone" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">CEP</label>
-                <input type="text" [(ngModel)]="identification.cep" />
+              <div class="field">
+                <label class="field-label">CEP</label>
+                <input type="text" class="tabular" [(ngModel)]="identification.cep" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Bairro / Localidade</label>
+              <div class="field">
+                <label class="field-label">Bairro / localidade</label>
                 <input type="text" [(ngModel)]="identification.neighborhood" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Cidade</label>
+              <div class="field">
+                <label class="field-label">Cidade</label>
                 <input type="text" [(ngModel)]="identification.city" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Estado (UF)</label>
+              <div class="field">
+                <label class="field-label">Estado (UF)</label>
                 <input type="text" [(ngModel)]="identification.state" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Unidade Básica de Saúde (UBS) que frequenta</label>
+              <div class="field">
+                <label class="field-label">Unidade Básica de Saúde (UBS)</label>
                 <input type="text" [(ngModel)]="identification.ubsName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">DSEI / Polo-Base de Saúde Indígena</label>
+              <div class="field">
+                <label class="field-label">DSEI / Polo-Base de Saúde Indígena</label>
                 <input type="text" [(ngModel)]="identification.dseiPoloBase" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Pediatra / Profissional de Referência</label>
+              <div class="field">
+                <label class="field-label">Pediatra / profissional de referência</label>
                 <input type="text" [(ngModel)]="pediatricianName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">CRM / Registro Profissional</label>
-                <input type="text" [(ngModel)]="pediatricianCrm" />
+              <div class="field">
+                <label class="field-label">CRM / registro profissional</label>
+                <input type="text" class="tabular" [(ngModel)]="pediatricianCrm" />
               </div>
             </div>
-            <div style="margin-top: 0.85rem;">
+
+            <div>
               <button type="button" class="btn btn-primary" (click)="saveIdentificationAndSocial()">
-                💾 Salvar Identificação da Criança (p. 4)
+                Salvar identificação (p. 4)
               </button>
             </div>
           </div>
         </details>
 
-        <!-- Página 5: Mudanças de Endereço -->
-        <details class="section-accordion" name="caderneta-tab-1">
-          <summary>🏠 Mudanças de Endereço e UBS (Página 5) • {{ addressHistory.length }} registro(s)</summary>
-          <div class="accordion-body">
-            <div class="grid-3" style="gap: 0.65rem;">
-              <input type="text" [(ngModel)]="newAddress.address" placeholder="Novo Endereço" />
+        <details class="section-accordion">
+          <summary>Mudanças de endereço e UBS (p. 5) · {{ addressHistory.length }} registro(s)</summary>
+          <div class="accordion-body stack">
+            <div class="grid-3">
+              <input type="text" [(ngModel)]="newAddress.address" placeholder="Novo endereço" />
               <input type="text" [(ngModel)]="newAddress.referencePoint" placeholder="Ponto de referência" />
               <input type="text" [(ngModel)]="newAddress.phone" placeholder="Telefone" />
               <input type="text" [(ngModel)]="newAddress.cep" placeholder="CEP" />
-              <input type="text" [(ngModel)]="newAddress.neighborhood" placeholder="Bairro/localidade" />
+              <input type="text" [(ngModel)]="newAddress.neighborhood" placeholder="Bairro / localidade" />
               <input type="text" [(ngModel)]="newAddress.city" placeholder="Cidade / UF" />
               <input type="text" [(ngModel)]="newAddress.ubsName" placeholder="UBS que passa a frequentar" />
-              <button type="button" class="btn btn-primary" (click)="addAddressChange()">+ Registrar Mudança de Endereço</button>
+              <button type="button" class="btn btn-primary" (click)="addAddressChange()">
+                <app-icon name="plus" [size]="15" />
+                <span>Registrar mudança</span>
+              </button>
             </div>
 
             @if (addressHistory.length > 0) {
-              <div style="margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <div class="clean-list">
                 @for (addr of addressHistory; track addr.id) {
-                  <div style="padding: 0.65rem; border: 1px solid var(--border-subtle); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                    <div style="font-size: 0.84rem;">
-                      <strong>{{ addr.address }}</strong> ({{ addr.neighborhood }} • {{ addr.city }} • CEP {{ addr.cep }})
-                      <div style="color: var(--text-secondary);">Ref.: {{ addr.referencePoint || '-' }} • Tel.: {{ addr.phone || '-' }} • UBS: <strong>{{ addr.ubsName || '-' }}</strong></div>
+                  <div class="clean-list-item row-between">
+                    <div>
+                      <div style="font-weight: 600;">{{ addr.address }}</div>
+                      <div class="text-sm text-secondary">
+                        {{ addr.neighborhood }} · {{ addr.city }} · CEP {{ addr.cep }} · UBS: <strong>{{ addr.ubsName || '-' }}</strong>
+                      </div>
                     </div>
-                    <button type="button" class="btn" style="font-size: 0.75rem;" (click)="removeAddressChange(addr.id)">🗑️ Remover</button>
+                    <button
+                      type="button"
+                      class="btn btn-icon"
+                      style="color: var(--semantic-critical);"
+                      (click)="removeAddressChange(addr.id)"
+                      aria-label="Remover endereço">
+                      <app-icon name="trash" [size]="15" />
+                    </button>
                   </div>
                 }
               </div>
@@ -217,136 +331,158 @@ type CadernetaSectionTab =
           </div>
         </details>
 
-        <!-- Páginas 6 e 7: Dados da Assistência Social -->
-        <details class="section-accordion" name="caderneta-tab-1">
-          <summary>🤝 Dados da Assistência Social e Programas Sociais (Páginas 6 e 7)</summary>
-          <div class="accordion-body">
-            <div class="grid-3" style="gap: 0.75rem;">
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">NIS da Criança</label>
-                <input type="text" [(ngModel)]="socialAssistance.childNis" />
+        <details class="section-accordion">
+          <summary>Dados da assistência social e programas sociais (p. 6 e 7)</summary>
+          <div class="accordion-body stack">
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label">NIS da criança</label>
+                <input type="text" class="tabular" [(ngModel)]="socialAssistance.childNis" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">NIS do Responsável Familiar</label>
-                <input type="text" [(ngModel)]="socialAssistance.guardianNis" />
+              <div class="field">
+                <label class="field-label">NIS do responsável familiar</label>
+                <input type="text" class="tabular" [(ngModel)]="socialAssistance.guardianNis" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nome do CRAS de Referência</label>
+              <div class="field">
+                <label class="field-label">CRAS de referência</label>
                 <input type="text" [(ngModel)]="socialAssistance.crasName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Telefone do CRAS</label>
-                <input type="text" [(ngModel)]="socialAssistance.crasPhone" />
+              <div class="field">
+                <label class="field-label">Telefone do CRAS</label>
+                <input type="text" class="tabular" [(ngModel)]="socialAssistance.crasPhone" />
               </div>
-              <div style="grid-column: span 2;">
-                <label style="font-size: 0.78rem; font-weight: 600;">Endereço do CRAS</label>
+              <div class="field" style="grid-column: span 2;">
+                <label class="field-label">Endereço do CRAS</label>
                 <input type="text" [(ngModel)]="socialAssistance.crasAddress" />
               </div>
             </div>
 
-            <div class="grid-3" style="gap: 0.75rem; margin-top: 0.85rem;">
-              <div style="padding: 0.75rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.85rem;">
-                  <input type="checkbox" [(ngModel)]="socialAssistance.bolsaFamiliaEnrolled" style="width: auto;" />
-                  Beneficiária do Programa Bolsa Família
+            <div class="grid-3">
+              <div class="surface-subtle stack-sm">
+                <label class="check-option">
+                  <input type="checkbox" [(ngModel)]="socialAssistance.bolsaFamiliaEnrolled" />
+                  <span>Programa Bolsa Família</span>
                 </label>
-                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                <div class="row" style="flex-wrap: nowrap;">
                   <input type="text" [(ngModel)]="socialAssistance.bolsaFamiliaEntryYear" placeholder="Ano ingresso" />
                   <input type="text" [(ngModel)]="socialAssistance.bolsaFamiliaExitYear" placeholder="Ano deslig." />
                 </div>
               </div>
 
-              <div style="padding: 0.75rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.85rem;">
-                  <input type="checkbox" [(ngModel)]="socialAssistance.bpcEnrolled" style="width: auto;" />
-                  Beneficiária do BPC (Prestação Continuada)
+              <div class="surface-subtle stack-sm">
+                <label class="check-option">
+                  <input type="checkbox" [(ngModel)]="socialAssistance.bpcEnrolled" />
+                  <span>Benefício BPC</span>
                 </label>
-                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                <div class="row" style="flex-wrap: nowrap;">
                   <input type="text" [(ngModel)]="socialAssistance.bpcEntryYear" placeholder="Ano ingresso" />
                   <input type="text" [(ngModel)]="socialAssistance.bpcExitYear" placeholder="Ano deslig." />
                 </div>
               </div>
 
-              <div style="padding: 0.75rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 0.85rem;">
-                  <input type="checkbox" [(ngModel)]="socialAssistance.criancaFelizEnrolled" style="width: auto;" />
-                  Participante do Programa Criança Feliz
+              <div class="surface-subtle stack-sm">
+                <label class="check-option">
+                  <input type="checkbox" [(ngModel)]="socialAssistance.criancaFelizEnrolled" />
+                  <span>Programa Criança Feliz</span>
                 </label>
-                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                <div class="row" style="flex-wrap: nowrap;">
                   <input type="text" [(ngModel)]="socialAssistance.criancaFelizEntryYear" placeholder="Ano ingresso" />
                   <input type="text" [(ngModel)]="socialAssistance.criancaFelizExitYear" placeholder="Ano deslig." />
                 </div>
               </div>
             </div>
 
-            <div style="margin-top: 0.85rem;">
-              <h4 style="font-size: 0.88rem; margin-bottom: 0.4rem;">📝 Anotações da Assistência Social (Página 7)</h4>
-              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <input type="text" [(ngModel)]="newSocialNoteText" placeholder="Nova anotação socioassistencial..." style="flex: 2;" />
-                <input type="text" [(ngModel)]="newSocialNoteAuthor" placeholder="Profissional / CRAS" style="flex: 1;" />
-                <button type="button" class="btn" (click)="addSocialNote()">+ Adicionar Anotação</button>
+            <div class="stack-sm">
+              <h3 class="sub-heading">Anotações da assistência social (p. 7)</h3>
+              <div class="row">
+                <input type="text" [(ngModel)]="newSocialNoteText" placeholder="Nova anotação socioassistencial" style="flex: 2; min-width: 220px;" />
+                <input type="text" [(ngModel)]="newSocialNoteAuthor" placeholder="Profissional / CRAS" style="flex: 1; min-width: 160px;" />
+                <button type="button" class="btn btn-sm" (click)="addSocialNote()">Adicionar</button>
               </div>
-              @for (sn of socialAssistance.socialNotes; track sn.id) {
-                <div style="margin-top: 0.4rem; padding: 0.5rem; background: var(--bg-soft); border-radius: 8px; display: flex; justify-content: space-between; font-size: 0.83rem;">
-                  <span><strong>{{ sn.date | date:'dd/MM/yyyy' }}:</strong> {{ sn.note }} ({{ sn.professionalOrCras }})</span>
-                  <button type="button" class="btn" style="padding: 0.15rem 0.45rem; font-size: 0.72rem;" (click)="removeSocialNote(sn.id)">🗑️</button>
+              @if (socialAssistance.socialNotes.length > 0) {
+                <div class="clean-list">
+                  @for (sn of socialAssistance.socialNotes; track sn.id) {
+                    <div class="clean-list-item row-between">
+                      <span class="text-sm">
+                        <strong class="tabular">{{ sn.date | date:'dd/MM/yyyy' }}:</strong> {{ sn.note }} ({{ sn.professionalOrCras }})
+                      </span>
+                      <button
+                        type="button"
+                        class="btn btn-icon"
+                        style="color: var(--semantic-critical);"
+                        (click)="removeSocialNote(sn.id)"
+                        aria-label="Remover anotação social">
+                        <app-icon name="trash" [size]="15" />
+                      </button>
+                    </div>
+                  }
                 </div>
               }
             </div>
 
-            <div style="margin-top: 0.85rem;">
+            <div>
               <button type="button" class="btn btn-primary" (click)="saveIdentificationAndSocial()">
-                💾 Salvar Assistência Social (p. 6 e 7)
+                Salvar assistência social (p. 6 e 7)
               </button>
             </div>
           </div>
         </details>
 
-        <!-- Páginas 8 e 9: Educação e Vida Escolar -->
-        <details class="section-accordion" name="caderneta-tab-1">
-          <summary>🏫 Anotações sobre a Educação e Vida Escolar (Páginas 8 e 9) • {{ educationRecords.length }} registro(s)</summary>
-          <div class="accordion-body">
-            <div class="grid-3" style="gap: 0.65rem;">
-              <input type="text" [(ngModel)]="newSchool.year" placeholder="Ano (Ex: 2026)" />
-              <input type="text" [(ngModel)]="newSchool.gradeType" placeholder="Tipo/grau (Creche / Pré-escola / Fundamental)" />
-              <input type="text" [(ngModel)]="newSchool.series" placeholder="Série / Turma" />
-              <input type="text" [(ngModel)]="newSchool.establishmentName" placeholder="Nome do estabelecimento de ensino" />
+        <details class="section-accordion">
+          <summary>Educação e vida escolar (p. 8 e 9) · {{ educationRecords.length }} registro(s)</summary>
+          <div class="accordion-body stack">
+            <div class="grid-3">
+              <input type="text" class="tabular" [(ngModel)]="newSchool.year" placeholder="Ano (ex.: 2026)" />
+              <input type="text" [(ngModel)]="newSchool.gradeType" placeholder="Tipo/grau (creche, pré-escola, fundamental)" />
+              <input type="text" [(ngModel)]="newSchool.series" placeholder="Série / turma" />
+              <input type="text" [(ngModel)]="newSchool.establishmentName" placeholder="Estabelecimento de ensino" />
               <select [(ngModel)]="newSchool.institutionNature">
                 <option value="Pública">Pública</option>
                 <option value="Privada">Privada</option>
-                <option value="Religiosa">Religiosa / Filantrópica</option>
+                <option value="Religiosa">Religiosa / filantrópica</option>
               </select>
               <input type="text" [(ngModel)]="newSchool.observations" placeholder="Observações pedagógicas" />
             </div>
-            <div style="margin-top: 0.65rem;">
-              <button type="button" class="btn btn-primary" (click)="addSchoolRecord()">+ Registrar Vida Escolar</button>
+
+            <div>
+              <button type="button" class="btn btn-primary btn-sm" (click)="addSchoolRecord()">
+                <app-icon name="plus" [size]="15" />
+                <span>Registrar vida escolar</span>
+              </button>
             </div>
 
             @if (educationRecords.length > 0) {
-              <div style="overflow-x: auto; margin-top: 0.85rem;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+              <div class="table-wrap">
+                <table class="data-table">
                   <thead>
-                    <tr style="border-bottom: 2px solid var(--border-strong); text-align: left;">
-                      <th style="padding: 0.5rem;">Ano</th>
-                      <th style="padding: 0.5rem;">Tipo/Grau</th>
-                      <th style="padding: 0.5rem;">Série</th>
-                      <th style="padding: 0.5rem;">Estabelecimento</th>
-                      <th style="padding: 0.5rem;">Natureza</th>
-                      <th style="padding: 0.5rem;">Observações</th>
-                      <th style="padding: 0.5rem;">Ação</th>
+                    <tr>
+                      <th>Ano</th>
+                      <th>Tipo / grau</th>
+                      <th>Série</th>
+                      <th>Estabelecimento</th>
+                      <th>Natureza</th>
+                      <th>Observações</th>
+                      <th style="text-align: right;">Ação</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (ed of educationRecords; track ed.id) {
-                      <tr style="border-bottom: 1px solid var(--border-subtle);">
-                        <td style="padding: 0.5rem; font-weight: 700;">{{ ed.year }}</td>
-                        <td style="padding: 0.5rem;">{{ ed.gradeType }}</td>
-                        <td style="padding: 0.5rem;">{{ ed.series }}</td>
-                        <td style="padding: 0.5rem;">{{ ed.establishmentName }}</td>
-                        <td style="padding: 0.5rem;">{{ ed.institutionNature }}</td>
-                        <td style="padding: 0.5rem;">{{ ed.observations }}</td>
-                        <td style="padding: 0.5rem;">
-                          <button type="button" class="btn" style="padding: 0.2rem 0.45rem; font-size: 0.72rem;" (click)="removeSchoolRecord(ed.id)">🗑️</button>
+                      <tr>
+                        <td class="tabular" style="font-weight: 600;">{{ ed.year }}</td>
+                        <td>{{ ed.gradeType }}</td>
+                        <td>{{ ed.series }}</td>
+                        <td>{{ ed.establishmentName }}</td>
+                        <td>{{ ed.institutionNature }}</td>
+                        <td>{{ ed.observations }}</td>
+                        <td style="text-align: right;">
+                          <button
+                            type="button"
+                            class="btn btn-icon"
+                            style="color: var(--semantic-critical);"
+                            (click)="removeSchoolRecord(ed.id)"
+                            aria-label="Remover registro escolar">
+                            <app-icon name="trash" [size]="15" />
+                          </button>
                         </td>
                       </tr>
                     }
@@ -357,29 +493,28 @@ type CadernetaSectionTab =
           </div>
         </details>
 
-        <!-- Páginas 10 a 13: Os Direitos da Criança e dos Pais -->
         <details class="info-disclosure">
-          <summary>⚖️ Os Direitos da Criança e dos Pais (Páginas 10 a 13 — ECA Lei nº 8.069/1990)</summary>
+          <summary>Os direitos da criança e dos pais (p. 10 a 13 · ECA Lei nº 8.069/1990)</summary>
           <div class="disclosure-body">
-            <div class="grid-2" style="gap: 0.85rem; font-size: 0.84rem;">
-              <div style="padding: 0.75rem; background: var(--bg-card); border-radius: 10px;">
-                <strong>Direitos dos Pais / Responsáveis (p. 10–11):</strong>
-                <ul style="margin: 0.4rem 0 0 1.1rem; line-height: 1.5;">
-                  <li>Atendimento pré-natal, parto humanizado e acompanhante de livre escolha da gestante no pré-parto, parto e pós-parto (Lei nº 11.108/2005).</li>
-                  <li>Licença-maternidade de 120 dias (ou até 180 dias na Empresa Cidadã / serviço público) e estabilidade desde a confirmação da gravidez até 5 meses após o parto.</li>
+            <div class="grid-2">
+              <div class="prose">
+                <h3 class="sub-heading">Direitos dos pais e responsáveis (p. 10–11)</h3>
+                <ul>
+                  <li>Atendimento pré-natal, parto humanizado e acompanhante de livre escolha no pré-parto, parto e pós-parto (Lei nº 11.108/2005).</li>
+                  <li>Licença-maternidade de 120 dias (ou até 180 dias na Empresa Cidadã / serviço público) e estabilidade desde a gravidez até 5 meses após o parto.</li>
                   <li>Dois descansos diários de 30 minutos para amamentação até os 6 meses de idade.</li>
-                  <li>Licença-paternidade de 5 dias corridos (ou 20 dias na Empresa Cidadã) e até 2 dias para acompanhar consultas/exames na gestação.</li>
-                  <li>Direito a permanecer em tempo integral ao lado da criança em caso de internação hospitalar (ECA, art. 12).</li>
+                  <li>Licença-paternidade de 5 dias corridos (ou 20 dias na Empresa Cidadã) e até 2 dias para acompanhar consultas na gestação.</li>
+                  <li>Permanência em tempo integral ao lado da criança em caso de internação hospitalar (ECA, art. 12).</li>
                 </ul>
               </div>
-              <div style="padding: 0.75rem; background: var(--bg-card); border-radius: 10px;">
-                <strong>Direitos Fundamentais da Criança (p. 11–13):</strong>
-                <ul style="margin: 0.4rem 0 0 1.1rem; line-height: 1.5;">
-                  <li><strong>Registro Civil de Nascimento (RCN) gratuito:</strong> Primeiro documento de cidadania (Lei nº 9.534/1997).</li>
+              <div class="prose">
+                <h3 class="sub-heading">Direitos fundamentais da criança (p. 11–13)</h3>
+                <ul>
+                  <li><strong>Registro Civil de Nascimento (RCN) gratuito:</strong> primeiro documento de cidadania (Lei nº 9.534/1997).</li>
                   <li>Ser chamada pelo nome desde o nascimento, receber atenção integral pelo SUS, vacinação gratuita e ser amamentada.</li>
                   <li>Acesso gratuito à creche (0 a 3 anos) e pré-escola (4 a 5 anos) próximo à residência.</li>
-                  <li>Brincar, aprender, conviver em família/comunidade e viver livre de qualquer forma de negligência, discriminação ou violência.</li>
-                  <li>Benefício de Prestação Continuada (BPC/LOAS): 1 salário mínimo mensal para crianças com deficiência de famílias com renda per capita &lt; 1/4 do salário mínimo.</li>
+                  <li>Brincar, aprender, conviver em família e viver livre de negligência, discriminação ou violência.</li>
+                  <li>Benefício de Prestação Continuada (BPC/LOAS) para crianças com deficiência em famílias com renda per capita inferior a 1/4 do salário mínimo.</li>
                 </ul>
               </div>
             </div>
@@ -387,79 +522,76 @@ type CadernetaSectionTab =
         </details>
       }
 
-      <!-- =========================================================================
-           ABA 2: PRÉ-NATAL, PARTO, NASCIMENTO, ALTA (p. 69) E TRIAGENS NEONATAIS (p. 70-71)
-           ========================================================================= -->
+      <!-- ABA 2: PRÉ-NATAL, PARTO, NASCIMENTO E TRIAGENS NEONATAIS -->
       @if (subTab() === 'prenatal') {
-        <details class="section-accordion" name="caderneta-tab-2" open>
-          <summary>🤰 Dados sobre Gravidez, Pré-Natal, Parto, Nascimento e Alta (Página 69)</summary>
-          <div class="accordion-body">
-            <div class="grid-3" style="gap: 0.75rem;">
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Gravidez planejada?</label>
+        <details class="section-accordion" open>
+          <summary>Gravidez, pré-natal, parto, nascimento e alta (p. 69)</summary>
+          <div class="accordion-body stack">
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label">Gravidez planejada?</label>
                 <select [(ngModel)]="prenatalAndBirth.plannedPregnancy">
                   <option [ngValue]="true">Sim</option>
                   <option [ngValue]="false">Não</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Fez pré-natal? Nº de consultas</label>
-                <input type="number" [(ngModel)]="prenatalAndBirth.prenatalConsultationsCount" />
+              <div class="field">
+                <label class="field-label">Consultas de pré-natal</label>
+                <input type="number" class="tabular" [(ngModel)]="prenatalAndBirth.prenatalConsultationsCount" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Iniciou o pré-natal em qual trimestre?</label>
+              <div class="field">
+                <label class="field-label">Início do pré-natal</label>
                 <select [(ngModel)]="prenatalAndBirth.startedTrimester">
-                  <option value="1º">1º Trimestre</option>
-                  <option value="2º">2º Trimestre</option>
-                  <option value="3º">3º Trimestre</option>
+                  <option value="1º">1º trimestre</option>
+                  <option value="2º">2º trimestre</option>
+                  <option value="3º">3º trimestre</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Tipo de gravidez</label>
+              <div class="field">
+                <label class="field-label">Tipo de gravidez</label>
                 <select [(ngModel)]="prenatalAndBirth.pregnancyType">
                   <option value="Única">Única</option>
                   <option value="Múltipla">Múltipla</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Gravidez de risco? Qual motivo?</label>
+              <div class="field">
+                <label class="field-label">Gravidez de risco (motivo)</label>
                 <input type="text" [(ngModel)]="prenatalAndBirth.highRiskReason" placeholder="Em branco se habitual" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Vacinas na gestação (dTpa / Influenza / HepB / Covid-19)</label>
-                <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.35rem; font-size: 0.8rem;">
-                  <label><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineDtpa" style="width:auto;" /> dTpa</label>
-                  <label><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineInfluenza" style="width:auto;" /> Influenza</label>
-                  <label><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineHepatitisB" style="width:auto;" /> Hepatite B</label>
-                  <label><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineCovid19" style="width:auto;" /> Covid-19</label>
+              <div class="field">
+                <span class="field-label">Vacinas na gestação</span>
+                <div class="row" style="margin-top: 0.35rem;">
+                  <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineDtpa" /> dTpa</label>
+                  <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineInfluenza" /> Influenza</label>
+                  <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineHepatitisB" /> Hepatite B</label>
+                  <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="prenatalAndBirth.vaccineCovid19" /> Covid-19</label>
                 </div>
               </div>
             </div>
 
-            <!-- Sorologias no pré-natal (A53, B18, B58, Zika) -->
-            <div style="margin-top: 0.9rem;">
-              <h4 style="font-size: 0.88rem; margin-bottom: 0.4rem;">🧪 Sorologias Realizadas no Pré-Natal (NR = Não realizado | N = Normal | ALT = Alterado)</h4>
-              <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
+            <div>
+              <h3 class="sub-heading">Sorologias no pré-natal (NR: não realizado · N: normal · ALT: alterado)</h3>
+              <div class="table-wrap">
+                <table class="data-table">
                   <thead>
-                    <tr style="border-bottom: 2px solid var(--border-strong); text-align: left;">
-                      <th style="padding: 0.45rem;">Agravo / Código CID-10</th>
-                      <th style="padding: 0.45rem;">1º Trimestre</th>
-                      <th style="padding: 0.45rem;">2º Trimestre</th>
-                      <th style="padding: 0.45rem;">3º Trimestre</th>
+                    <tr>
+                      <th>Agravo / CID-10</th>
+                      <th>1º trimestre</th>
+                      <th>2º trimestre</th>
+                      <th>3º trimestre</th>
                     </tr>
                   </thead>
                   <tbody>
                     @for (s of prenatalAndBirth.serologies; track s.cid10Code) {
-                      <tr style="border-bottom: 1px solid var(--border-subtle);">
-                        <td style="padding: 0.45rem; font-weight: 700;">{{ s.conditionName }}</td>
-                        <td style="padding: 0.45rem;">
+                      <tr>
+                        <td style="font-weight: 600;">{{ s.conditionName }}</td>
+                        <td>
                           <select [(ngModel)]="s.trimester1"><option value="N">N (Normal)</option><option value="NR">NR (Não realizado)</option><option value="ALT">ALT (Alterado)</option></select>
                         </td>
-                        <td style="padding: 0.45rem;">
+                        <td>
                           <select [(ngModel)]="s.trimester2"><option value="N">N (Normal)</option><option value="NR">NR (Não realizado)</option><option value="ALT">ALT (Alterado)</option></select>
                         </td>
-                        <td style="padding: 0.45rem;">
+                        <td>
                           <select [(ngModel)]="s.trimester3"><option value="N">N (Normal)</option><option value="NR">NR (Não realizado)</option><option value="ALT">ALT (Alterado)</option></select>
                         </td>
                       </tr>
@@ -469,11 +601,12 @@ type CadernetaSectionTab =
               </div>
             </div>
 
-            <!-- Parto e Nascimento -->
-            <h4 style="font-size: 0.9rem; margin: 1rem 0 0.5rem;">👶 Parto, Nascimento e Internação Neonatal (Página 69)</h4>
-            <div class="grid-3" style="gap: 0.75rem;">
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Parto realizado em</label>
+            <hr class="divider" style="margin: 0.25rem 0;" />
+
+            <h3 class="sub-heading">Parto, nascimento e internação neonatal (p. 69)</h3>
+            <div class="grid-3">
+              <div class="field">
+                <label class="field-label">Local do parto</label>
                 <select [(ngModel)]="prenatalAndBirth.birthPlaceType">
                   <option value="Hospital">Hospital</option>
                   <option value="Centro de Parto Normal">Centro de Parto Normal</option>
@@ -481,76 +614,76 @@ type CadernetaSectionTab =
                   <option value="Outro">Outro</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Nome da Maternidade / CPN</label>
+              <div class="field">
+                <label class="field-label">Maternidade / CPN</label>
                 <input type="text" [(ngModel)]="prenatalAndBirth.maternityName" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Tipo de Parto</label>
+              <div class="field">
+                <label class="field-label">Tipo de parto</label>
                 <select [(ngModel)]="prenatalAndBirth.deliveryType">
                   <option value="Vaginal">Vaginal</option>
                   <option value="Cesárea">Cesárea</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Hora do nascimento</label>
-                <input type="text" [(ngModel)]="prenatalAndBirth.birthTime" placeholder="08:30" />
+              <div class="field">
+                <label class="field-label">Hora do nascimento</label>
+                <input type="text" class="tabular" [(ngModel)]="prenatalAndBirth.birthTime" placeholder="08:30" />
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Apgar 1º min / 5º min</label>
-                <div style="display: flex; gap: 0.5rem;">
-                  <input type="number" min="0" max="10" [(ngModel)]="prenatalAndBirth.apgar1Min" placeholder="1º min" />
-                  <input type="number" min="0" max="10" [(ngModel)]="prenatalAndBirth.apgar5Min" placeholder="5º min" />
+              <div class="field">
+                <label class="field-label">Apgar 1º min / 5º min</label>
+                <div class="row" style="flex-wrap: nowrap;">
+                  <input type="number" class="tabular" min="0" max="10" [(ngModel)]="prenatalAndBirth.apgar1Min" placeholder="1º min" />
+                  <input type="number" class="tabular" min="0" max="10" [(ngModel)]="prenatalAndBirth.apgar5Min" placeholder="5º min" />
                 </div>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Adequação Peso/IG (AIG / PIG / GIG)</label>
+              <div class="field">
+                <label class="field-label">Adequação peso/IG</label>
                 <select [(ngModel)]="prenatalAndBirth.weightForGestationalAge">
                   <option value="AIG">AIG (Adequado para IG)</option>
                   <option value="PIG">PIG (Pequeno para IG)</option>
                   <option value="GIG">GIG (Grande para IG)</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Boas práticas ao nascer</label>
-                <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; margin-top: 0.25rem;">
-                  <label><input type="checkbox" [(ngModel)]="prenatalAndBirth.skinToSkinContact" style="width:auto;" /> Contato pele a pele imediato</label>
-                  <label><input type="checkbox" [(ngModel)]="prenatalAndBirth.breastfedFirstHour" style="width:auto;" /> Mamou na 1ª hora de vida</label>
-                  <label><input type="checkbox" [(ngModel)]="prenatalAndBirth.timelyCordClamping" style="width:auto;" /> Clampeamento oportuno do cordão</label>
+              <div class="field">
+                <span class="field-label">Boas práticas ao nascer</span>
+                <div class="stack-sm" style="margin-top: 0.25rem;">
+                  <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="prenatalAndBirth.skinToSkinContact" /> Contato pele a pele imediato</label>
+                  <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="prenatalAndBirth.breastfedFirstHour" /> Mamou na 1ª hora de vida</label>
+                  <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="prenatalAndBirth.timelyCordClamping" /> Clampeamento oportuno do cordão</label>
                 </div>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Tipo Sanguíneo Mãe / Coombs Indireto</label>
-                <div style="display: flex; gap: 0.4rem;">
+              <div class="field">
+                <label class="field-label">Sangue mãe / Coombs indireto</label>
+                <div class="row" style="flex-wrap: nowrap;">
                   <input type="text" [(ngModel)]="prenatalAndBirth.motherBloodType" placeholder="Mãe" />
                   <input type="text" [(ngModel)]="prenatalAndBirth.indirectCoombs" placeholder="CI" />
                 </div>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Tipo Sanguíneo Bebê / Coombs Direto</label>
-                <div style="display: flex; gap: 0.4rem;">
+              <div class="field">
+                <label class="field-label">Sangue bebê / Coombs direto</label>
+                <div class="row" style="flex-wrap: nowrap;">
                   <input type="text" [(ngModel)]="prenatalAndBirth.babyBloodType" placeholder="Bebê" />
                   <input type="text" [(ngModel)]="prenatalAndBirth.directCoombs" placeholder="CD" />
                 </div>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Unidade de Internação / Alta</label>
+              <div class="field">
+                <label class="field-label">Unidade de internação / alta</label>
                 <select [(ngModel)]="prenatalAndBirth.hospitalizationUnit">
-                  <option value="ALCON">ALCON (Alojamento Conjunto)</option>
-                  <option value="Utin">UTIN (UTI Neonatal)</option>
-                  <option value="Ucinco">UCINCo (Cuidado Intermediário Convencional)</option>
-                  <option value="Ucinca">UCINCa (Cuidado Intermediário Canguru)</option>
+                  <option value="ALCON">ALCON (Alojamento conjunto)</option>
+                  <option value="Utin">UTIN (UTI neonatal)</option>
+                  <option value="Ucinco">UCINCo (Cuidado intermediário)</option>
+                  <option value="Ucinca">UCINCa (Cuidado canguru)</option>
                 </select>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Peso na alta (g) / Comprimento (cm)</label>
-                <div style="display: flex; gap: 0.4rem;">
-                  <input type="number" [(ngModel)]="prenatalAndBirth.dischargeWeightGrams" placeholder="Peso (g)" />
-                  <input type="number" step="0.1" [(ngModel)]="prenatalAndBirth.dischargeLengthCm" placeholder="Comp (cm)" />
+              <div class="field">
+                <label class="field-label">Peso (g) / comprimento (cm) na alta</label>
+                <div class="row" style="flex-wrap: nowrap;">
+                  <input type="number" class="tabular" [(ngModel)]="prenatalAndBirth.dischargeWeightGrams" placeholder="Peso (g)" />
+                  <input type="number" class="tabular" step="0.1" [(ngModel)]="prenatalAndBirth.dischargeLengthCm" placeholder="Comp. (cm)" />
                 </div>
               </div>
-              <div>
-                <label style="font-size: 0.78rem; font-weight: 600;">Alimentação na alta</label>
+              <div class="field">
+                <label class="field-label">Alimentação na alta</label>
                 <select [(ngModel)]="prenatalAndBirth.dischargeFeeding">
                   <option value="Aleitamento materno exclusivo">Aleitamento materno exclusivo</option>
                   <option value="Aleitamento materno e leite artificial">Aleitamento materno + leite artificial</option>
@@ -558,158 +691,157 @@ type CadernetaSectionTab =
                 </select>
               </div>
             </div>
-            <div style="margin-top: 0.65rem;">
-              <label style="font-size: 0.78rem; font-weight: 600;">Relatório de alta (principais diagnósticos, tratamentos e recomendações)</label>
+
+            <div class="field">
+              <label class="field-label">Relatório de alta (diagnósticos, tratamentos e recomendações)</label>
               <input type="text" [(ngModel)]="prenatalAndBirth.dischargeReport" />
             </div>
-            <div style="margin-top: 0.85rem;">
+
+            <div>
               <button type="button" class="btn btn-primary" (click)="savePrenatalAndScreenings()">
-                💾 Salvar Pré-Natal, Parto e Alta (p. 69)
+                Salvar pré-natal, parto e alta (p. 69)
               </button>
             </div>
           </div>
         </details>
 
-        <!-- Páginas 70 e 71: Triagens Neonatais -->
-        <details class="section-accordion" name="caderneta-tab-2">
-          <summary>🔬 Triagens Neonatais: Olhinho, Coraçãozinho, Orelhinha e Pezinho (Páginas 70 e 71)</summary>
-          <div class="accordion-body">
-            <div class="grid-2" style="gap: 0.85rem;">
-              <!-- Teste do Olhinho -->
-              <div style="padding: 0.85rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                <h4 style="font-size: 0.9rem; margin-bottom: 0.45rem;">👁️ Teste do Reflexo Vermelho (Teste do Olhinho)</h4>
-                <div class="grid-2" style="gap: 0.5rem;">
-                  <div>
-                    <label style="font-size: 0.75rem;">Olho Direito (OD)</label>
+        <details class="section-accordion">
+          <summary>Triagens neonatais: olhinho, coraçãozinho, orelhinha e pezinho (p. 70 e 71)</summary>
+          <div class="accordion-body stack">
+            <div class="grid-2">
+              <div class="surface-subtle stack-sm">
+                <h3 class="sub-heading">Teste do reflexo vermelho (olhinho)</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label class="field-label">Olho direito (OD)</label>
                     <select [(ngModel)]="neonatalScreenings.redReflexRightEye">
                       <option value="Normal">Normal</option>
                       <option value="Alterado">Alterado</option>
                     </select>
                   </div>
-                  <div>
-                    <label style="font-size: 0.75rem;">Olho Esquerdo (OE)</label>
+                  <div class="field">
+                    <label class="field-label">Olho esquerdo (OE)</label>
                     <select [(ngModel)]="neonatalScreenings.redReflexLeftEye">
                       <option value="Normal">Normal</option>
                       <option value="Alterado">Alterado</option>
                     </select>
                   </div>
                 </div>
-                <input type="text" style="margin-top: 0.5rem;" [(ngModel)]="neonatalScreenings.redReflexObservations" placeholder="Observações / Encaminhamento oftalmológico" />
+                <input type="text" [(ngModel)]="neonatalScreenings.redReflexObservations" placeholder="Observações / encaminhamento oftalmológico" />
               </div>
 
-              <!-- Teste do Coraçãozinho -->
-              <div style="padding: 0.85rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                <h4 style="font-size: 0.9rem; margin-bottom: 0.45rem;">❤️ Teste do Coraçãozinho (Oximetria de Pulso após 24h)</h4>
-                <div>
-                  <label style="font-size: 0.75rem;">Resultado (Normal: SpO2 ≥95% e diferença &lt;3%)</label>
+              <div class="surface-subtle stack-sm">
+                <h3 class="sub-heading">Teste do coraçãozinho (oximetria após 24h)</h3>
+                <div class="field">
+                  <label class="field-label">Resultado (normal: SpO2 ≥ 95% e diferença &lt; 3%)</label>
                   <select [(ngModel)]="neonatalScreenings.pulseOximetryResult">
-                    <option value="Normal">Normal (≥95% em ambas as medidas e diferença &lt;3%)</option>
-                    <option value="Alterado">Alterado (&lt;95% ou diferença ≥3% — ecocardiograma)</option>
+                    <option value="Normal">Normal (≥ 95% e diferença &lt; 3%)</option>
+                    <option value="Alterado">Alterado (&lt; 95% ou diferença ≥ 3% · ecocardiograma)</option>
                   </select>
                 </div>
-                <input type="text" style="margin-top: 0.5rem;" [(ngModel)]="neonatalScreenings.pulseOximetryObservations" placeholder="Saturação aferida MSD / MI e conduta" />
+                <input type="text" [(ngModel)]="neonatalScreenings.pulseOximetryObservations" placeholder="Saturação aferida MSD / MI e conduta" />
               </div>
 
-              <!-- Teste da Orelhinha -->
-              <div style="padding: 0.85rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                <h4 style="font-size: 0.9rem; margin-bottom: 0.45rem;">👂 Teste da Orelhinha (Triagem Auditiva Neonatal)</h4>
-                <div class="grid-3" style="gap: 0.45rem;">
-                  <div>
-                    <label style="font-size: 0.75rem;">Método</label>
+              <div class="surface-subtle stack-sm">
+                <h3 class="sub-heading">Teste da orelhinha (triagem auditiva neonatal)</h3>
+                <div class="grid-3">
+                  <div class="field">
+                    <label class="field-label">Método</label>
                     <select [(ngModel)]="neonatalScreenings.hearingMethod">
-                      <option value="EOA">EOA (Emissões Otoacústicas)</option>
-                      <option value="PEATE">PEATE-A (Potencial Evocado)</option>
+                      <option value="EOA">EOA</option>
+                      <option value="PEATE">PEATE-A</option>
                     </select>
                   </div>
-                  <div>
-                    <label style="font-size: 0.75rem;">Orelha Direita</label>
+                  <div class="field">
+                    <label class="field-label">Orelha direita</label>
                     <select [(ngModel)]="neonatalScreenings.hearingRightEar"><option value="Normal">Normal</option><option value="Alterado">Alterado</option></select>
                   </div>
-                  <div>
-                    <label style="font-size: 0.75rem;">Orelha Esquerda</label>
+                  <div class="field">
+                    <label class="field-label">Orelha esquerda</label>
                     <select [(ngModel)]="neonatalScreenings.hearingLeftEar"><option value="Normal">Normal</option><option value="Alterado">Alterado</option></select>
                   </div>
                 </div>
-                <input type="text" style="margin-top: 0.5rem;" [(ngModel)]="neonatalScreenings.hearingConduct" placeholder="Conduta / Reteste" />
+                <input type="text" [(ngModel)]="neonatalScreenings.hearingConduct" placeholder="Conduta / reteste" />
               </div>
 
-              <!-- Teste do Pezinho -->
-              <div style="padding: 0.85rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                <h4 style="font-size: 0.9rem; margin-bottom: 0.45rem;">🦶 Teste do Pezinho (Triagem Biológica — 3º ao 5º dia)</h4>
-                <div class="grid-2" style="gap: 0.45rem;">
-                  <div>
-                    <label style="font-size: 0.75rem;">Resultado da Triagem</label>
+              <div class="surface-subtle stack-sm">
+                <h3 class="sub-heading">Teste do pezinho (3º ao 5º dia)</h3>
+                <div class="grid-2">
+                  <div class="field">
+                    <label class="field-label">Resultado da triagem</label>
                     <input type="text" [(ngModel)]="neonatalScreenings.heelPrickResult" />
                   </div>
-                  <div>
-                    <label style="font-size: 0.75rem;">Unidade de Acompanhamento</label>
+                  <div class="field">
+                    <label class="field-label">Unidade de acompanhamento</label>
                     <select [(ngModel)]="neonatalScreenings.heelPrickReferral">
                       <option value="AB">AB (Atenção Básica / UBS)</option>
-                      <option value="CER">CER (Centro Especializado em Reabilitação)</option>
-                      <option value="SSA">SSA (Serviço de Saúde Auditiva)</option>
+                      <option value="CER">CER (Reabilitação)</option>
+                      <option value="SSA">SSA (Saúde Auditiva)</option>
                       <option value="SSE">SSE (Serviço Especializado)</option>
                     </select>
                   </div>
                 </div>
-                <input type="text" style="margin-top: 0.5rem;" [(ngModel)]="neonatalScreenings.heelPrickObservations" placeholder="Fenilcetonúria, Hipotireoidismo, Falciforme, Fibrose Cística, HAC, Biotinidase, Toxoplasmose" />
+                <input type="text" [(ngModel)]="neonatalScreenings.heelPrickObservations" placeholder="Fenilcetonúria, hipotireoidismo, falciforme, fibrose cística, HAC, biotinidase" />
               </div>
             </div>
 
-            <div style="margin-top: 0.85rem;">
+            <div>
               <button type="button" class="btn btn-primary" (click)="savePrenatalAndScreenings()">
-                💾 Salvar Triagens Neonatais (p. 70 e 71)
+                Salvar triagens neonatais (p. 70 e 71)
               </button>
             </div>
           </div>
         </details>
       }
 
-      <!-- =========================================================================
-           ABA 3: 10 CONSULTAS RECOMENDADAS (p. 70-76), AGENDA (p. 108) & ANOTAÇÕES GERAIS (p. 107)
-           ========================================================================= -->
+      <!-- ABA 3: 10 CONSULTAS RECOMENDADAS, AGENDA E ANOTAÇÕES GERAIS -->
       @if (subTab() === 'consultas') {
-        <details class="section-accordion" name="caderneta-tab-3" open>
-          <summary>🩺 As 10 Consultas Recomendadas pelo Ministério da Saúde (Páginas 70 a 76)</summary>
-          <div class="accordion-body">
-            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;">
+        <details class="section-accordion" open>
+          <summary>As 10 consultas recomendadas pelo Ministério da Saúde (p. 70 a 76)</summary>
+          <div class="accordion-body stack">
+            <div class="choice-grid">
               @for (c of consultations; track c.code) {
                 <button
                   type="button"
-                  class="btn"
-                  [class.btn-primary]="selectedConsultationCode() === c.code"
-                  (click)="selectConsultation(c.code)"
-                  style="font-size: 0.78rem;"
-                >
-                  {{ c.completed ? '✅' : '⏳' }} {{ c.recommendedAgeLabel }} ({{ c.pageReference }})
+                  class="choice-btn"
+                  [class.selected]="selectedConsultationCode() === c.code"
+                  (click)="selectConsultation(c.code)">
+                  @if (c.completed) {
+                    <app-icon name="check-circle" [size]="14" />
+                  }
+                  <span>{{ c.recommendedAgeLabel }} ({{ c.pageReference }})</span>
                 </button>
               }
             </div>
 
             @if (activeConsultation(); as cons) {
-              <div style="padding: 1rem; border: 2px solid var(--border-strong); border-radius: 12px; background: var(--bg-soft);">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
-                  <h4 style="font-size: 1rem; margin: 0;">{{ cons.title }} — Referência: {{ cons.pageReference }}</h4>
-                  <label style="display: flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.88rem;">
-                    <input type="checkbox" [(ngModel)]="cons.completed" style="width: auto;" />
-                    Consulta Realizada
+              <div class="surface-subtle stack">
+                <div class="row-between">
+                  <div>
+                    <h3 class="text-heading">{{ cons.title }}</h3>
+                    <p class="text-sm text-muted">Referência: {{ cons.pageReference }}</p>
+                  </div>
+                  <label class="check-option">
+                    <input type="checkbox" [(ngModel)]="cons.completed" />
+                    <span>Consulta realizada</span>
                   </label>
                 </div>
 
-                <div class="grid-3" style="gap: 0.65rem;">
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Peso (g)</label>
-                    <input type="number" [(ngModel)]="cons.weightGrams" placeholder="Ex: 6500" />
+                <div class="grid-3">
+                  <div class="field">
+                    <label class="field-label">Peso (g)</label>
+                    <input type="number" class="tabular" [(ngModel)]="cons.weightGrams" placeholder="Ex.: 6500" />
                   </div>
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Comprimento / Estatura (cm)</label>
-                    <input type="number" step="0.1" [(ngModel)]="cons.lengthOrHeightCm" placeholder="Ex: 63.5" />
+                  <div class="field">
+                    <label class="field-label">Comprimento / estatura (cm)</label>
+                    <input type="number" class="tabular" step="0.1" [(ngModel)]="cons.lengthOrHeightCm" placeholder="Ex.: 63.5" />
                   </div>
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Perímetro Cefálico (cm)</label>
-                    <input type="number" step="0.1" [(ngModel)]="cons.headCircumferenceCm" placeholder="Ex: 41.2" />
+                  <div class="field">
+                    <label class="field-label">Perímetro cefálico (cm)</label>
+                    <input type="number" class="tabular" step="0.1" [(ngModel)]="cons.headCircumferenceCm" placeholder="Ex.: 41.2" />
                   </div>
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Alimentação da Criança</label>
+                  <div class="field">
+                    <label class="field-label">Alimentação da criança</label>
                     <select [(ngModel)]="cons.feedingType">
                       <option value="Aleitamento materno exclusivo">Aleitamento materno exclusivo</option>
                       <option value="Aleitamento materno complementado">Aleitamento materno complementado</option>
@@ -718,62 +850,60 @@ type CadernetaSectionTab =
                       <option value="Consome alimentos ultraprocessados">Consome alimentos ultraprocessados</option>
                     </select>
                   </div>
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Vigilância do Desenvolvimento</label>
+                  <div class="field">
+                    <label class="field-label">Vigilância do desenvolvimento</label>
                     <select [(ngModel)]="cons.developmentEvaluation">
-                      <option value="DESENVOLVIMENTO ADEQUADO">DESENVOLVIMENTO ADEQUADO</option>
-                      <option value="ALERTA PARA O DESENVOLVIMENTO">ALERTA PARA O DESENVOLVIMENTO</option>
-                      <option value="PROVÁVEL ATRASO NO DESENVOLVIMENTO">PROVÁVEL ATRASO NO DESENVOLVIMENTO</option>
+                      <option value="DESENVOLVIMENTO ADEQUADO">Desenvolvimento adequado</option>
+                      <option value="ALERTA PARA O DESENVOLVIMENTO">Alerta para o desenvolvimento</option>
+                      <option value="PROVÁVEL ATRASO NO DESENVOLVIMENTO">Provável atraso no desenvolvimento</option>
                     </select>
                   </div>
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Pressão Arterial (PA) / Exame Ocular</label>
+                  <div class="field">
+                    <label class="field-label">Pressão arterial / exame ocular</label>
                     <input type="text" [(ngModel)]="cons.ocularExam" />
                   </div>
                 </div>
 
-                <!-- Sinais de Alerta específicos da idade -->
-                <div style="margin-top: 0.85rem;">
-                  <strong style="font-size: 0.84rem;">⚠️ Sinais de Alerta Investigados nesta Consulta:</strong>
-                  <div class="grid-2" style="gap: 0.4rem; margin-top: 0.4rem;">
+                <div>
+                  <h4 class="sub-heading">Sinais de alerta investigados</h4>
+                  <div class="grid-2" style="gap: 0.5rem;">
                     @for (al of cons.alertSigns; track al.label) {
-                      <label style="display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem;">
-                        <input type="checkbox" [(ngModel)]="al.present" style="width: auto;" />
+                      <label class="check-option text-sm">
+                        <input type="checkbox" [(ngModel)]="al.present" />
                         <span>{{ al.label }}</span>
                       </label>
                     }
                   </div>
                 </div>
 
-                <!-- Verificações importantes / Cuidados especiais -->
-                <div style="margin-top: 0.85rem;">
-                  <strong style="font-size: 0.84rem;">✅ Verificações Importantes e Cuidados Especiais:</strong>
-                  <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.4rem; font-size: 0.82rem;">
-                    <label><input type="checkbox" [(ngModel)]="cons.vaccinesChecked" style="width:auto;" /> Vacinas de acordo com o calendário</label>
-                    <label><input type="checkbox" [(ngModel)]="cons.ironSupplementationChecked" style="width:auto;" /> Suplementação de Ferro</label>
-                    <label><input type="checkbox" [(ngModel)]="cons.micronutrientsChecked" style="width:auto;" /> Outros micronutrientes (NutriSUS)</label>
-                    <label><input type="checkbox" [(ngModel)]="cons.vitaminAChecked" style="width:auto;" /> Megadose de Vitamina A</label>
-                    <label><input type="checkbox" [(ngModel)]="cons.dentalChecked" style="width:auto;" /> Saúde Bucal / Dentista</label>
-                    <label><input type="checkbox" [(ngModel)]="cons.accidentPreventionChecked" style="width:auto;" /> Prevenção de Acidentes</label>
-                    <label><input type="checkbox" [(ngModel)]="cons.violenceSignsChecked" style="width:auto;" /> Sinais de Violência/Negligência</label>
-                    <label><input type="checkbox" [(ngModel)]="cons.screenTimeChecked" style="width:auto;" /> Orientação sobre Telas/Eletrônicos</label>
+                <div>
+                  <h4 class="sub-heading">Verificações e cuidados especiais</h4>
+                  <div class="row" style="gap: 0.75rem 1.25rem;">
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.vaccinesChecked" /> Vacinas em dia</label>
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.ironSupplementationChecked" /> Suplementação de ferro</label>
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.micronutrientsChecked" /> NutriSUS / micronutrientes</label>
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.vitaminAChecked" /> Megadose de vitamina A</label>
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.dentalChecked" /> Saúde bucal / dentista</label>
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.accidentPreventionChecked" /> Prevenção de acidentes</label>
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.violenceSignsChecked" /> Sinais de violência / negligência</label>
+                    <label class="check-option text-sm"><input type="checkbox" [(ngModel)]="cons.screenTimeChecked" /> Orientação sobre telas</label>
                   </div>
                 </div>
 
-                <div class="grid-2" style="gap: 0.65rem; margin-top: 0.75rem;">
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Laços de Afeto / Observações da Consulta</label>
-                    <input type="text" [(ngModel)]="cons.affectionBondsNotes" placeholder="Interação familiar, estímulos e observações..." />
+                <div class="grid-2">
+                  <div class="field">
+                    <label class="field-label">Laços de afeto e observações</label>
+                    <input type="text" [(ngModel)]="cons.affectionBondsNotes" placeholder="Interação familiar, estímulos e observações" />
                   </div>
-                  <div>
-                    <label style="font-size: 0.76rem; font-weight: 600;">Profissional / Assinatura / UBS</label>
-                    <input type="text" [(ngModel)]="cons.professionalAndUnit" placeholder="Nome do médico/enfermeiro e unidade" />
+                  <div class="field">
+                    <label class="field-label">Profissional / assinatura / UBS</label>
+                    <input type="text" [(ngModel)]="cons.professionalAndUnit" placeholder="Nome do profissional e unidade" />
                   </div>
                 </div>
 
-                <div style="margin-top: 0.85rem;">
+                <div>
                   <button type="button" class="btn btn-primary" (click)="saveActiveConsultation(cons)">
-                    💾 Salvar {{ cons.title }}
+                    Salvar {{ cons.title }}
                   </button>
                 </div>
               </div>
@@ -781,39 +911,49 @@ type CadernetaSectionTab =
           </div>
         </details>
 
-        <!-- Página 108: Agenda de Consultas Individuais, Atividades Coletivas e Visitas Domiciliares -->
-        <details class="section-accordion" name="caderneta-tab-3">
-          <summary>📅 Agenda de Consultas, Atividades Coletivas e Visitas Domiciliares (Página 108) • {{ appointmentsAgenda.length }} agendamento(s)</summary>
-          <div class="accordion-body">
-            <div class="grid-3" style="gap: 0.65rem;">
+        <details class="section-accordion">
+          <summary>Agenda de consultas, atividades coletivas e visitas domiciliares (p. 108) · {{ appointmentsAgenda.length }}</summary>
+          <div class="accordion-body stack">
+            <div class="grid-3">
               <select [(ngModel)]="newAgenda.entryType">
-                <option value="Consulta Individual">Consulta Individual</option>
-                <option value="Atividade em Grupo">Atividade Coletiva / em Grupo</option>
-                <option value="Visita Domiciliar">Visita Domiciliar (ACS / Equipe)</option>
+                <option value="Consulta Individual">Consulta individual</option>
+                <option value="Atividade em Grupo">Atividade coletiva / em grupo</option>
+                <option value="Visita Domiciliar">Visita domiciliar (ACS / equipe)</option>
               </select>
               <input type="date" [(ngModel)]="newAgenda.date" />
-              <input type="text" [(ngModel)]="newAgenda.timeOrSlot" placeholder="Horário (Ex: 09:30)" />
+              <input type="text" class="tabular" [(ngModel)]="newAgenda.timeOrSlot" placeholder="Horário (ex.: 09:30)" />
               <input type="text" [(ngModel)]="newAgenda.professionalOrUnit" placeholder="Profissional / UBS" />
-              <input type="text" [(ngModel)]="newAgenda.notes" placeholder="Motivo / Observação" />
-              <button type="button" class="btn btn-primary" (click)="addAgendaEntry()">+ Agendar na Caderneta</button>
+              <input type="text" [(ngModel)]="newAgenda.notes" placeholder="Motivo / observação" />
+              <button type="button" class="btn btn-primary" (click)="addAgendaEntry()">
+                <app-icon name="plus" [size]="15" />
+                <span>Agendar</span>
+              </button>
             </div>
 
             @if (appointmentsAgenda.length > 0) {
-              <div style="margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.45rem;">
+              <div class="clean-list">
                 @for (ag of appointmentsAgenda; track ag.id) {
-                  <div style="padding: 0.65rem; border: 1px solid var(--border-subtle); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-                    <div style="font-size: 0.85rem;">
-                      <span class="badge">{{ ag.entryType }}</span>
-                      <strong style="margin-left: 0.5rem;">{{ ag.date | date:'dd/MM/yyyy' }} às {{ ag.timeOrSlot }}</strong>
-                      — {{ ag.professionalOrUnit }} ({{ ag.notes }})
+                  <div class="clean-list-item row-between">
+                    <div>
+                      <div class="tabular" style="font-weight: 600;">
+                        {{ ag.date | date:'dd/MM/yyyy' }} às {{ ag.timeOrSlot }} · {{ ag.entryType }}
+                      </div>
+                      <div class="text-sm text-secondary">{{ ag.professionalOrUnit }} · {{ ag.notes }}</div>
                     </div>
-                    <div style="display: flex; gap: 0.4rem; align-items: center;">
-                      <select [(ngModel)]="ag.status" (change)="saveNotesAndAgenda()" style="width: auto; font-size: 0.78rem;">
+                    <div class="row">
+                      <select [(ngModel)]="ag.status" (change)="saveNotesAndAgenda()" style="width: auto; min-height: 34px; font-size: var(--text-sm);">
                         <option value="Agendado">Agendado</option>
-                        <option value="Realizado">Realizado ✅</option>
+                        <option value="Realizado">Realizado</option>
                         <option value="Remarcado">Remarcado</option>
                       </select>
-                      <button type="button" class="btn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" (click)="removeAgendaEntry(ag.id)">🗑️</button>
+                      <button
+                        type="button"
+                        class="btn btn-icon"
+                        style="color: var(--semantic-critical);"
+                        (click)="removeAgendaEntry(ag.id)"
+                        aria-label="Remover agendamento">
+                        <app-icon name="trash" [size]="15" />
+                      </button>
                     </div>
                   </div>
                 }
@@ -822,249 +962,294 @@ type CadernetaSectionTab =
           </div>
         </details>
 
-        <!-- Página 107: Anotações Gerais -->
-        <details class="section-accordion" name="caderneta-tab-3">
-          <summary>📝 Anotações Gerais da Caderneta (Página 107) • {{ generalNotes.length }} nota(s)</summary>
-          <div class="accordion-body">
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <input type="text" [(ngModel)]="newGeneralNoteText" placeholder="Registrar anotação clínica, intercorrência ou orientação..." style="flex: 2;" />
-              <input type="text" [(ngModel)]="newGeneralNoteAuthor" placeholder="Autor (Mãe, Pai, Pediatra...)" style="flex: 1;" />
-              <button type="button" class="btn btn-primary" (click)="addGeneralNote()">+ Salvar Anotação (p. 107)</button>
+        <details class="section-accordion">
+          <summary>Anotações gerais da Caderneta (p. 107) · {{ generalNotes.length }}</summary>
+          <div class="accordion-body stack">
+            <div class="row">
+              <input type="text" [(ngModel)]="newGeneralNoteText" placeholder="Registrar anotação clínica, intercorrência ou orientação" style="flex: 2; min-width: 220px;" />
+              <input type="text" [(ngModel)]="newGeneralNoteAuthor" placeholder="Autor (mãe, pai, pediatra)" style="flex: 1; min-width: 160px;" />
+              <button type="button" class="btn btn-primary btn-sm" (click)="addGeneralNote()">Salvar anotação</button>
             </div>
-            @for (gn of generalNotes; track gn.id) {
-              <div style="margin-top: 0.5rem; padding: 0.65rem; background: var(--bg-soft); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
-                <span><strong>{{ gn.date | date:'dd/MM/yyyy' }} ({{ gn.author }}):</strong> {{ gn.note }}</span>
-                <button type="button" class="btn" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" (click)="removeGeneralNote(gn.id)">🗑️</button>
+            @if (generalNotes.length > 0) {
+              <div class="clean-list">
+                @for (gn of generalNotes; track gn.id) {
+                  <div class="clean-list-item row-between">
+                    <span class="text-sm">
+                      <strong class="tabular">{{ gn.date | date:'dd/MM/yyyy' }} ({{ gn.author }}):</strong> {{ gn.note }}
+                    </span>
+                    <button
+                      type="button"
+                      class="btn btn-icon"
+                      style="color: var(--semantic-critical);"
+                      (click)="removeGeneralNote(gn.id)"
+                      aria-label="Remover anotação">
+                      <app-icon name="trash" [size]="15" />
+                    </button>
+                  </div>
+                }
               </div>
             }
           </div>
         </details>
       }
 
-      <!-- =========================================================================
-           ABA 4: ODONTOGRAMA (p. 101-102), VITAMINA A & FERRO (p. 103)
-           ========================================================================= -->
+      <!-- ABA 4: ODONTOGRAMA E SUPLEMENTAÇÃO -->
       @if (subTab() === 'odonto_supl') {
-        <details class="section-accordion" name="caderneta-tab-4" open>
-          <summary>🦷 Odontograma da 1ª Dentição e Consultas Odontológicas (Páginas 101 e 102)</summary>
-          <div class="accordion-body">
-            <p style="font-size: 0.84rem; color: var(--text-secondary);">
-              Clique sobre cada dente para alternar entre <strong>Normal</strong>, <strong>Erupcionado (Nascido)</strong> e <strong>Dente Cariado (X)</strong>.
+        <details class="section-accordion" open>
+          <summary>Odontograma da 1ª dentição e consultas odontológicas (p. 101 e 102)</summary>
+          <div class="accordion-body stack">
+            <p class="text-sm text-secondary">
+              Toque em cada dente para alternar entre <strong>Normal</strong>, <strong>Erupcionado</strong> e <strong>Cariado (X)</strong>.
             </p>
 
-            <div class="grid-2" style="gap: 1rem; margin-top: 0.75rem; align-items: start;">
-              <div>
-                <h4 style="font-size: 0.88rem; margin-bottom: 0.45rem;">Arcada Superior (10 dentes decíduos)</h4>
-                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem;">
-                  @for (t of getTeethByArch('Superior'); track t.code) {
-                    <button
-                      type="button"
-                      class="btn"
-                      (click)="cycleToothStatus(t)"
-                      [style.border]="t.status === 'Cariado (X)' ? '2px solid var(--cat-health)' : t.status === 'Erupcionado' ? '2px solid var(--cat-diaper)' : '1px solid var(--border-subtle)'"
-                      style="display: flex; flex-direction: column; align-items: center; padding: 0.45rem; font-size: 0.74rem;"
-                    >
-                      <strong>Dente {{ t.code }}</strong>
-                      <span style="font-size: 0.68rem; text-align: center;">{{ t.name }}</span>
-                      <span class="badge" style="margin-top: 0.25rem; font-size: 0.68rem;">
-                        {{ t.status === 'Cariado (X)' ? '❌ Cariado' : t.status === 'Erupcionado' ? '🦷 Nascido' : '⚪ Normal' }}
-                      </span>
-                    </button>
-                  }
+            <div class="grid-2" style="align-items: start;">
+              <div class="stack">
+                <div>
+                  <h3 class="sub-heading">Arcada superior (10 dentes decíduos)</h3>
+                  <div class="odontogram-grid">
+                    @for (t of getTeethByArch('Superior'); track t.code) {
+                      <button
+                        type="button"
+                        class="tooth-btn"
+                        [class.erupted]="t.status === 'Erupcionado'"
+                        [class.decayed]="t.status === 'Cariado (X)'"
+                        (click)="cycleToothStatus(t)">
+                        <strong class="tabular">{{ t.code }}</strong>
+                        <span>{{ t.name }}</span>
+                        <span style="font-weight: 600;">
+                          {{ t.status === 'Cariado (X)' ? 'Cariado' : t.status === 'Erupcionado' ? 'Nascido' : 'Normal' }}
+                        </span>
+                      </button>
+                    }
+                  </div>
                 </div>
 
-                <h4 style="font-size: 0.88rem; margin: 0.85rem 0 0.45rem;">Arcada Inferior (10 dentes decíduos)</h4>
-                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem;">
-                  @for (t of getTeethByArch('Inferior'); track t.code) {
-                    <button
-                      type="button"
-                      class="btn"
-                      (click)="cycleToothStatus(t)"
-                      [style.border]="t.status === 'Cariado (X)' ? '2px solid var(--cat-health)' : t.status === 'Erupcionado' ? '2px solid var(--cat-diaper)' : '1px solid var(--border-subtle)'"
-                      style="display: flex; flex-direction: column; align-items: center; padding: 0.45rem; font-size: 0.74rem;"
-                    >
-                      <strong>Dente {{ t.code }}</strong>
-                      <span style="font-size: 0.68rem; text-align: center;">{{ t.name }}</span>
-                      <span class="badge" style="margin-top: 0.25rem; font-size: 0.68rem;">
-                        {{ t.status === 'Cariado (X)' ? '❌ Cariado' : t.status === 'Erupcionado' ? '🦷 Nascido' : '⚪ Normal' }}
-                      </span>
-                    </button>
-                  }
+                <div>
+                  <h3 class="sub-heading">Arcada inferior (10 dentes decíduos)</h3>
+                  <div class="odontogram-grid">
+                    @for (t of getTeethByArch('Inferior'); track t.code) {
+                      <button
+                        type="button"
+                        class="tooth-btn"
+                        [class.erupted]="t.status === 'Erupcionado'"
+                        [class.decayed]="t.status === 'Cariado (X)'"
+                        (click)="cycleToothStatus(t)">
+                        <strong class="tabular">{{ t.code }}</strong>
+                        <span>{{ t.name }}</span>
+                        <span style="font-weight: 600;">
+                          {{ t.status === 'Cariado (X)' ? 'Cariado' : t.status === 'Erupcionado' ? 'Nascido' : 'Normal' }}
+                        </span>
+                      </button>
+                    }
+                  </div>
                 </div>
               </div>
 
-              <!-- Tabela de Erupção Dentária -->
               <div>
-                <h4 style="font-size: 0.88rem; margin-bottom: 0.45rem;">Mês em que erupcionou (nasceu) cada grupo dentário (p. 101)</h4>
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
-                  <thead>
-                    <tr style="border-bottom: 2px solid var(--border-strong); text-align: left;">
-                      <th style="padding: 0.35rem;">Grupo Dentário</th>
-                      <th style="padding: 0.35rem;">Faixa Esperada</th>
-                      <th style="padding: 0.35rem;">Mês que nasceu</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (eg of dental.eruptionGroups; track eg.code) {
-                      <tr style="border-bottom: 1px solid var(--border-subtle);">
-                        <td style="padding: 0.35rem; font-weight: 600;">{{ eg.groupName }}</td>
-                        <td style="padding: 0.35rem; color: var(--text-secondary);">{{ eg.expectedMonthsRange }}</td>
-                        <td style="padding: 0.35rem;">
-                          <input type="number" min="0" max="48" [(ngModel)]="eg.eruptionMonth" placeholder="Mês" style="padding: 0.25rem; width: 80px;" />
-                        </td>
+                <h3 class="sub-heading">Cronologia de erupção por grupo dentário (p. 101)</h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Grupo dentário</th>
+                        <th>Faixa esperada</th>
+                        <th>Mês</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      @for (eg of dental.eruptionGroups; track eg.code) {
+                        <tr>
+                          <td style="font-weight: 600;">{{ eg.groupName }}</td>
+                          <td class="text-sm text-secondary tabular">{{ eg.expectedMonthsRange }}</td>
+                          <td>
+                            <input type="number" class="tabular" min="0" max="48" [(ngModel)]="eg.eruptionMonth" placeholder="Mês" style="width: 78px; min-height: 34px;" />
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
-            <!-- Consultas Odontológicas (Página 102) -->
-            <div style="margin-top: 1rem;">
-              <h4 style="font-size: 0.9rem; margin-bottom: 0.45rem;">📋 Registro das Consultas Odontológicas (Página 102)</h4>
-              <div class="grid-3" style="gap: 0.5rem;">
+            <hr class="divider" style="margin: 0.25rem 0;" />
+
+            <div class="stack-sm">
+              <h3 class="sub-heading">Registro das consultas odontológicas (p. 102)</h3>
+              <div class="grid-3">
                 <input type="date" [(ngModel)]="newDentalConsultation.date" />
                 <input type="text" [(ngModel)]="newDentalConsultation.tooth" placeholder="Dente(s) avaliado(s)" />
-                <input type="text" [(ngModel)]="newDentalConsultation.proceduresAndOrientations" placeholder="Procedimentos / Orientações realizadas" />
-                <input type="date" [(ngModel)]="newDentalConsultation.returnDate" placeholder="Data de retorno" />
-                <input type="text" [(ngModel)]="newDentalConsultation.signatureAndHealthUnit" placeholder="Assinatura/carimbo do cirurgião-dentista e UBS" />
-                <button type="button" class="btn btn-primary" (click)="addDentalConsultation()">+ Registrar Consulta Odontológica</button>
+                <input type="text" [(ngModel)]="newDentalConsultation.proceduresAndOrientations" placeholder="Procedimentos / orientações" />
+                <input type="date" [(ngModel)]="newDentalConsultation.returnDate" />
+                <input type="text" [(ngModel)]="newDentalConsultation.signatureAndHealthUnit" placeholder="Cirurgião-dentista e UBS" />
+                <button type="button" class="btn btn-primary" (click)="addDentalConsultation()">
+                  <app-icon name="plus" [size]="15" />
+                  <span>Registrar consulta</span>
+                </button>
               </div>
 
               @if (dental.consultations.length > 0) {
-                <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 0.75rem;">
-                  <thead>
-                    <tr style="border-bottom: 2px solid var(--border-strong); text-align: left;">
-                      <th style="padding: 0.45rem;">Data</th>
-                      <th style="padding: 0.45rem;">Dente</th>
-                      <th style="padding: 0.45rem;">Procedimentos / Orientações</th>
-                      <th style="padding: 0.45rem;">Assinatura e UBS</th>
-                      <th style="padding: 0.45rem;">Ação</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (dc of dental.consultations; track dc.id) {
-                      <tr style="border-bottom: 1px solid var(--border-subtle);">
-                        <td style="padding: 0.45rem;">{{ dc.date | date:'dd/MM/yyyy' }}</td>
-                        <td style="padding: 0.45rem; font-weight: 700;">{{ dc.tooth }}</td>
-                        <td style="padding: 0.45rem;">{{ dc.proceduresAndOrientations }}</td>
-                        <td style="padding: 0.45rem;">{{ dc.signatureAndHealthUnit }}</td>
-                        <td style="padding: 0.45rem;">
-                          <button type="button" class="btn" style="padding: 0.2rem 0.45rem; font-size: 0.72rem;" (click)="removeDentalConsultation(dc.id)">🗑️</button>
-                        </td>
+                <div class="table-wrap" style="margin-top: 0.5rem;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Data</th>
+                        <th>Dente</th>
+                        <th>Procedimentos / orientações</th>
+                        <th>Profissional e UBS</th>
+                        <th style="text-align: right;">Ação</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      @for (dc of dental.consultations; track dc.id) {
+                        <tr>
+                          <td class="tabular">{{ dc.date | date:'dd/MM/yyyy' }}</td>
+                          <td style="font-weight: 600;">{{ dc.tooth }}</td>
+                          <td>{{ dc.proceduresAndOrientations }}</td>
+                          <td>{{ dc.signatureAndHealthUnit }}</td>
+                          <td style="text-align: right;">
+                            <button
+                              type="button"
+                              class="btn btn-icon"
+                              style="color: var(--semantic-critical);"
+                              (click)="removeDentalConsultation(dc.id)"
+                              aria-label="Remover consulta odontológica">
+                              <app-icon name="trash" [size]="15" />
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               }
+            </div>
 
-              <div style="margin-top: 0.75rem;">
-                <button type="button" class="btn btn-primary" (click)="saveDental()">💾 Salvar Odontograma e Consultas Odontológicas (p. 101 e 102)</button>
-              </div>
+            <div>
+              <button type="button" class="btn btn-primary" (click)="saveDental()">
+                Salvar odontograma e consultas (p. 101 e 102)
+              </button>
             </div>
           </div>
         </details>
 
-        <!-- Página 103: Suplementação de Vitamina A, Ferro e Outros Micronutrientes -->
-        <details class="section-accordion" name="caderneta-tab-4">
-          <summary>💊 Suplementação de Vitamina A, Ferro e Micronutrientes (Página 103)</summary>
-          <div class="accordion-body">
-            <h4 style="font-size: 0.88rem; margin: 0 0 0.5rem;">Megadose de Vitamina A (Crianças de 6 meses a 4 anos e 11 meses)</h4>
-            <div class="grid-3" style="gap: 0.65rem;">
-              @for (va of supplementation.vitaminADoses; track va.slotNumber) {
-                <div style="padding: 0.65rem; border: 1px solid var(--border-subtle); border-radius: 10px;">
-                  <strong style="font-size: 0.8rem; display: block; margin-bottom: 0.35rem;">{{ va.agePeriodLabel }}</strong>
-                  <input type="date" [(ngModel)]="va.appliedDate" style="margin-bottom: 0.35rem;" />
-                  <input type="text" [(ngModel)]="va.healthUnitAndSignature" placeholder="Unidade / Assinatura" />
+        <details class="section-accordion">
+          <summary>Suplementação de vitamina A, ferro e micronutrientes (p. 103)</summary>
+          <div class="accordion-body stack">
+            <div>
+              <h3 class="sub-heading">Megadose de vitamina A (6 meses a 4 anos e 11 meses)</h3>
+              <div class="grid-3">
+                @for (va of supplementation.vitaminADoses; track va.slotNumber) {
+                  <div class="surface-subtle stack-sm">
+                    <strong class="text-sm">{{ va.agePeriodLabel }}</strong>
+                    <input type="date" [(ngModel)]="va.appliedDate" />
+                    <input type="text" [(ngModel)]="va.healthUnitAndSignature" placeholder="Unidade / assinatura" />
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="stack-sm">
+              <h3 class="sub-heading">Suplementação de ferro ou NutriSUS</h3>
+              <div class="grid-3">
+                <input type="date" [(ngModel)]="newIron.deliveryDate" />
+                <input type="text" [(ngModel)]="newIron.childAge" placeholder="Idade (ex.: 6 meses)" />
+                <input type="text" [(ngModel)]="newIron.supplementDistributed" placeholder="Sulfato ferroso / NutriSUS" />
+                <input type="text" [(ngModel)]="newIron.quantityDistributed" placeholder="Quantidade (ex.: 1 frasco 30 mL)" />
+                <input type="text" [(ngModel)]="newIron.signature" placeholder="Assinatura / unidade" />
+                <button type="button" class="btn btn-primary" (click)="addIronSupply()">
+                  <app-icon name="plus" [size]="15" />
+                  <span>Registrar entrega</span>
+                </button>
+              </div>
+
+              @if (supplementation.ironAndMicronutrients.length > 0) {
+                <div class="table-wrap" style="margin-top: 0.5rem;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Data</th>
+                        <th>Idade</th>
+                        <th>Suplemento</th>
+                        <th>Quantidade</th>
+                        <th>Assinatura</th>
+                        <th style="text-align: right;">Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (ir of supplementation.ironAndMicronutrients; track ir.id) {
+                        <tr>
+                          <td class="tabular">{{ ir.deliveryDate | date:'dd/MM/yyyy' }}</td>
+                          <td>{{ ir.childAge }}</td>
+                          <td style="font-weight: 600;">{{ ir.supplementDistributed }}</td>
+                          <td>{{ ir.quantityDistributed }}</td>
+                          <td>{{ ir.signature }}</td>
+                          <td style="text-align: right;">
+                            <button
+                              type="button"
+                              class="btn btn-icon"
+                              style="color: var(--semantic-critical);"
+                              (click)="removeIronSupply(ir.id)"
+                              aria-label="Remover entrega de suplemento">
+                              <app-icon name="trash" [size]="15" />
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
                 </div>
               }
             </div>
 
-            <h4 style="font-size: 0.88rem; margin: 1rem 0 0.5rem;">Suplementação de Ferro (Sulfato Ferroso) ou Outros Micronutrientes (NutriSUS)</h4>
-            <div class="grid-3" style="gap: 0.5rem;">
-              <input type="date" [(ngModel)]="newIron.deliveryDate" />
-              <input type="text" [(ngModel)]="newIron.childAge" placeholder="Idade da criança (Ex: 6 meses)" />
-              <input type="text" [(ngModel)]="newIron.supplementDistributed" placeholder="Suplemento (Sulfato Ferroso / NutriSUS)" />
-              <input type="text" [(ngModel)]="newIron.quantityDistributed" placeholder="Quantidade (Ex: 1 frasco 30ml / 60 sachês)" />
-              <input type="text" [(ngModel)]="newIron.signature" placeholder="Assinatura / Unidade" />
-              <button type="button" class="btn btn-primary" (click)="addIronSupply()">+ Registrar Entrega de Suplemento</button>
-            </div>
-
-            @if (supplementation.ironAndMicronutrients.length > 0) {
-              <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 0.75rem;">
-                <thead>
-                  <tr style="border-bottom: 2px solid var(--border-strong); text-align: left;">
-                    <th style="padding: 0.45rem;">Data da Entrega</th>
-                    <th style="padding: 0.45rem;">Idade</th>
-                    <th style="padding: 0.45rem;">Suplemento Distribuído</th>
-                    <th style="padding: 0.45rem;">Quantidade</th>
-                    <th style="padding: 0.45rem;">Assinatura</th>
-                    <th style="padding: 0.45rem;">Ação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (ir of supplementation.ironAndMicronutrients; track ir.id) {
-                    <tr style="border-bottom: 1px solid var(--border-subtle);">
-                      <td style="padding: 0.45rem;">{{ ir.deliveryDate | date:'dd/MM/yyyy' }}</td>
-                      <td style="padding: 0.45rem;">{{ ir.childAge }}</td>
-                      <td style="padding: 0.45rem; font-weight: 700;">{{ ir.supplementDistributed }}</td>
-                      <td style="padding: 0.45rem;">{{ ir.quantityDistributed }}</td>
-                      <td style="padding: 0.45rem;">{{ ir.signature }}</td>
-                      <td style="padding: 0.45rem;">
-                        <button type="button" class="btn" style="padding: 0.2rem 0.45rem; font-size: 0.72rem;" (click)="removeIronSupply(ir.id)">🗑️</button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            }
-
-            <div style="margin-top: 0.75rem;">
+            <div>
               <button type="button" class="btn btn-primary" (click)="saveSupplementation()">
-                💾 Salvar Suplementação de Vitamina A e Ferro (p. 103)
+                Salvar suplementação (p. 103)
               </button>
             </div>
           </div>
         </details>
       }
 
-      <!-- =========================================================================
-           ABA 5: GUIAS ILUSTRADOS OFICIAIS DA CADERNETA (Páginas 14 a 66)
-           ========================================================================= -->
+      <!-- ABA 5: GUIAS ILUSTRADOS OFICIAIS -->
       @if (subTab() === 'guias') {
-        <section class="card">
-          <h3 class="section-title">📚 Guias Completos da Parte I da Caderneta da Criança (Páginas 14 a 66)</h3>
-          <div class="grid-2" style="gap: 1rem; margin-top: 0.75rem;">
-            <div style="padding: 0.85rem; background: var(--bg-soft); border-radius: 12px;">
-              <h4 style="margin-bottom: 0.4rem;">💩 Escala Oficial de Cores das Fezes (Página 18)</h4>
-              <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
-                As cores <strong>1 a 5</strong> são normais. As cores <strong>6, 7 e 8 (esbranquiçadas, acinzentadas ou amarelo-claras)</strong> são suspeitas de doenças hepáticas graves e exigem avaliação médica imediata!
-              </p>
-              <img src="imagens/p020_pag018_escala_cores_fezes.jpg" alt="Escala Oficial de Cores das Fezes da Caderneta da Criança p. 18" style="width: 100%; max-width: 420px; border-radius: 8px; border: 1px solid var(--border-subtle);" />
-            </div>
+        <section class="surface stack">
+          <div>
+            <h2 class="section-title">Guias ilustrados da Parte I (p. 14 a 66)</h2>
+            <p class="section-subtitle">Referências visuais oficiais da Caderneta da Criança para consulta rápida</p>
+          </div>
 
-            <div style="padding: 0.85rem; background: var(--bg-soft); border-radius: 12px;">
-              <h4 style="margin-bottom: 0.4rem;">🦘 Cuidados com o Bebê Pré-Termo e Método Canguru (Páginas 19 a 21)</h4>
-              <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+          <div class="grid-2">
+            <article class="surface-subtle stack-sm">
+              <h3 class="sub-heading">Escala oficial de cores das fezes (p. 18)</h3>
+              <p class="text-body text-secondary prose">
+                As cores <strong>1 a 5</strong> são normais. As cores <strong>6, 7 e 8 (esbranquiçadas, acinzentadas ou amarelo-claras)</strong> são suspeitas de doenças hepáticas graves e exigem avaliação médica imediata.
+              </p>
+              <img src="imagens/p020_pag018_escala_cores_fezes.jpg" alt="Escala Oficial de Cores das Fezes da Caderneta da Criança p. 18" class="guide-img" loading="lazy" />
+            </article>
+
+            <article class="surface-subtle stack-sm">
+              <h3 class="sub-heading">Cuidados com o bebê pré-termo e Método Canguru (p. 19 a 21)</h3>
+              <p class="text-body text-secondary prose">
                 Toda criança nascida com menos de 37 semanas é pré-termo. O contato pele a pele na Posição Canguru aquece o bebê, fortalece o vínculo afetivo e estimula a amamentação. Avaliada pela <strong>Idade Corrigida</strong> até os 2 anos.
               </p>
-            </div>
+            </article>
 
-            <div style="padding: 0.85rem; background: var(--bg-soft); border-radius: 12px;">
-              <h4 style="margin-bottom: 0.4rem;">💧 Prevenção da Desidratação e Preparo do Soro Caseiro (Página 22)</h4>
-              <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+            <article class="surface-subtle stack-sm">
+              <h3 class="sub-heading">Prevenção da desidratação e soro caseiro (p. 22)</h3>
+              <p class="text-body text-secondary prose">
                 Em caso de diarreia, mantenha o leite materno e ofereça Soro de Reidratação Oral (SRO) da UBS após cada evacuação líquida. Soro caseiro: 1 litro de água filtrada/fervida fria + 1 colher de café rasa de sal + 1 colher de sopa cheia de açúcar.
               </p>
-              <img src="imagens/p024_pag022_soro_caseiro.jpg" alt="Preparo do Soro Caseiro p. 22" style="width: 100%; max-width: 380px; border-radius: 8px; border: 1px solid var(--border-subtle);" />
-            </div>
+              <img src="imagens/p024_pag022_soro_caseiro.jpg" alt="Preparo do Soro Caseiro p. 22" class="guide-img" loading="lazy" />
+            </article>
 
-            <div style="padding: 0.85rem; background: var(--bg-soft); border-radius: 12px;">
-              <h4 style="margin-bottom: 0.4rem;">🛏️ Sono Seguro e Prevenção de Acidentes (Páginas 17 e 60 a 65)</h4>
-              <p style="font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+            <article class="surface-subtle stack-sm">
+              <h3 class="sub-heading">Sono seguro e prevenção de acidentes (p. 17 e 60 a 65)</h3>
+              <p class="text-body text-secondary prose">
                 Coloque sempre o bebê para dormir de <strong>barriga para cima</strong> em colchão firme, sem travesseiros, protetores de berço ou brinquedos soltos. Intoxicação: <strong>CIATox 0800-722-6001</strong> ou <strong>SAMU 192</strong>.
               </p>
-              <img src="imagens/p063_pag061_berco_seguro.jpg" alt="Berço Seguro p. 61" style="width: 100%; max-width: 340px; border-radius: 8px; border: 1px solid var(--border-subtle);" />
-            </div>
+              <img src="imagens/p063_pag061_berco_seguro.jpg" alt="Berço Seguro p. 61" class="guide-img" loading="lazy" />
+            </article>
           </div>
         </section>
       }
@@ -1235,11 +1420,13 @@ export class CadernetaHubComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const babyId = this.babyStore.selectedBabyId();
-    if (babyId) {
+    if (babyId && !this.babyStore.activeBaby().identification) {
       await this.loadingOverlay.runWithLoading(
         () => this.routineStore.refreshCaderneta(babyId),
         'Carregando dados da Caderneta da Criança...'
       );
+    } else if (babyId) {
+      void this.routineStore.refreshCaderneta(babyId);
     }
   }
 

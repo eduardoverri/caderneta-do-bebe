@@ -15,25 +15,37 @@ import { LoadingOverlayService } from '../../core/services/loading-overlay.servi
     VaccineCardComponent
   ],
   template: `
-    <div class="segmented-bar" role="tablist" aria-label="Saúde e Vacinação">
-      <button type="button" class="segmented-btn" [class.active]="activeView() === 'VACCINES'" (click)="activeView.set('VACCINES')">
-        <span>💉</span>
-        <span>Carteira de Vacinação (SUS &amp; Campanhas)</span>
-      </button>
-      <button type="button" class="segmented-btn" [class.active]="activeView() === 'MEDICATIONS'" (click)="activeView.set('MEDICATIONS')">
-        <span>💊</span>
-        <span>Calculadora de Dose Segura &amp; Suplementos</span>
-      </button>
-    </div>
-
-    @if (activeView() === 'VACCINES') {
-      <app-vaccine-card />
-    } @else {
-      <div class="grid-2">
-        <app-dose-calculator />
-        <app-interval-countdown />
+    <div class="stack">
+      <div class="tabs-underline" role="tablist" aria-label="Saúde e vacinação">
+        <button
+          type="button"
+          role="tab"
+          class="tab-underline-btn"
+          [attr.aria-selected]="activeView() === 'VACCINES'"
+          [class.active]="activeView() === 'VACCINES'"
+          (click)="activeView.set('VACCINES')">
+          Carteira de vacinação
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-underline-btn"
+          [attr.aria-selected]="activeView() === 'MEDICATIONS'"
+          [class.active]="activeView() === 'MEDICATIONS'"
+          (click)="activeView.set('MEDICATIONS')">
+          Dose segura e suplementos
+        </button>
       </div>
-    }
+
+      @if (activeView() === 'VACCINES') {
+        <app-vaccine-card />
+      } @else {
+        <div class="grid-2">
+          <app-dose-calculator />
+          <app-interval-countdown />
+        </div>
+      }
+    </div>
   `
 })
 export class HealthComponent implements OnInit {
@@ -45,11 +57,13 @@ export class HealthComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const babyId = this.babyStore.selectedBabyId();
-    if (babyId) {
+    if (babyId && (this.babyStore.activeBaby().vaccines?.length ?? 0) === 0) {
       await this.loadingOverlay.runWithLoading(
         () => this.routineStore.refreshHealth(babyId),
         'Carregando carteira de vacinas e saúde...'
       );
+    } else if (babyId) {
+      void this.routineStore.refreshHealth(babyId);
     }
   }
 }

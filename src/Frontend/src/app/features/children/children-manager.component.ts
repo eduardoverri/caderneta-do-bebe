@@ -8,213 +8,183 @@ import { PopupAlertService } from '../../core/services/popup-alert.service';
 import { LoadingOverlayService } from '../../core/services/loading-overlay.service';
 import { BabyAgePipe } from '../../shared/pipes/baby-age.pipe';
 import { OfficialReferenceComponent } from '../../shared/components/official-reference/official-reference.component';
+import { IconComponent } from '../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-children-manager',
   standalone: true,
-  imports: [FormsModule, DatePipe, BabyAgePipe, OfficialReferenceComponent],
+  imports: [FormsModule, DatePipe, BabyAgePipe, OfficialReferenceComponent, IconComponent],
   template: `
     <div class="grid-2">
-      <!-- Lista de Filhos vinculados à Conta Google atual -->
-      <section class="card" style="border-top: 4px solid var(--cat-sleep);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+      <section class="surface">
+        <div class="section-header">
           <div>
-            <h3 class="section-title" style="margin-bottom: 0.1rem;">
-              <span aria-hidden="true">👶</span>
-              <span>Crianças Vinculadas</span>
-            </h3>
-            <p style="font-size: 0.78rem; color: var(--text-secondary);">
-              Conta Google: <strong>{{ authService.currentUser()?.email }}</strong>
+            <h2 class="section-title">Crianças vinculadas</h2>
+            <p class="section-subtitle">
+              Conta: <strong>{{ authService.currentUser()?.email }}</strong> · {{ babyStore.babies().length }} cadastro(s)
             </p>
           </div>
-          <span class="badge badge-sleep">{{ babyStore.babies().length }} cadastro(s)</span>
         </div>
 
         @if (babyStore.babies().length === 0) {
-          <div class="card-elevated" style="text-align: center; padding: 1.25rem;">
-            <p style="font-weight: 700;">Nenhuma criança cadastrada nesta conta ainda.</p>
+          <div class="surface-subtle">
+            <p class="text-body" style="font-weight: 600;">Nenhuma criança cadastrada nesta conta ainda.</p>
+            <p class="text-sm text-secondary" style="margin-top: 0.25rem;">Preencha o formulário ao lado para iniciar a Caderneta.</p>
           </div>
-        }
+        } @else {
+          <div class="clean-list">
+            @for (b of babyStore.babies(); track b.id) {
+              <div class="clean-list-item stack-sm">
+                <div class="row-between">
+                  <div>
+                    <div class="row" style="gap: 0.5rem;">
+                      <span style="font-weight: 700;">{{ b.name }}</span>
+                      @if (babyStore.selectedBabyId() === b.id) {
+                        <span class="status-pill ok">Ativa</span>
+                      }
+                      @if ((b.sharedWithEmails?.length ?? 0) > 0 || (b.ownerUserId && b.ownerUserId !== babyStore.currentUserId())) {
+                        <span class="status-pill accent">Compartilhada</span>
+                      }
+                    </div>
+                    <div class="text-sm text-secondary tabular" style="margin-top: 0.2rem;">
+                      <strong>{{ b | babyAge }}</strong> · Nasc.: {{ b.birthDate | date:'dd/MM/yyyy' }} ({{ b.gestationalWeeks }}s {{ b.gestationalDays }}d)
+                    </div>
+                    <div class="text-sm text-muted tabular">
+                      {{ b.currentWeightGrams }} g · {{ b.currentHeightCm }} cm · PC {{ b.headCircumferenceCm }} cm · {{ b.bloodType }}
+                    </div>
+                  </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-          @for (b of babyStore.babies(); track b.id) {
-            <div
-              class="card-elevated"
-              [style.border-width]="babyStore.selectedBabyId() === b.id ? '2px' : '1px'"
-              [style.border-color]="babyStore.selectedBabyId() === b.id ? 'var(--cat-sleep)' : 'var(--border-subtle)'">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-                <div>
-                  <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-                    <span style="font-size: 1rem; font-weight: 800;">{{ b.name }}</span>
-                    @if (babyStore.selectedBabyId() === b.id) {
-                      <span class="badge badge-diaper">✓ Ativa</span>
+                  <div class="row" style="gap: 0.35rem;">
+                    @if (babyStore.selectedBabyId() !== b.id) {
+                      <button type="button" class="btn btn-sm btn-primary" (click)="selectChild(b.id)">
+                        Selecionar
+                      </button>
                     }
-                    @if ((b.sharedWithEmails?.length ?? 0) > 0 || (b.ownerUserId && b.ownerUserId !== babyStore.currentUserId())) {
-                      <span class="badge badge-sleep" title="Criança compartilhada entre contas Google">🤝 Compartilhada</span>
-                    }
-                  </div>
-                  <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">
-                    <strong>{{ b | babyAge }}</strong> • Nasc.: {{ b.birthDate | date:'dd/MM/yyyy' }} ({{ b.gestationalWeeks }}s {{ b.gestationalDays }}d)
-                  </div>
-                  <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.1rem;">
-                    {{ b.currentWeightGrams }}g • {{ b.currentHeightCm }}cm • PC {{ b.headCircumferenceCm }}cm • {{ b.bloodType }}
-                  </div>
-                </div>
-
-                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-                  <button
-                    type="button"
-                    class="btn btn-sleep"
-                    style="min-height: 34px; font-size: 0.78rem;"
-                    (click)="selectChild(b.id)">
-                    <span>Selecionar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="btn"
-                    style="min-height: 34px; font-size: 0.78rem;"
-                    (click)="toggleSharePanel(b.id)"
-                    [attr.aria-expanded]="sharingBabyId() === b.id"
-                    title="Compartilhar criança com outra conta Google">
-                    <span aria-hidden="true">🤝</span>
-                    <span>Compartilhar</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="btn"
-                    style="min-height: 34px; font-size: 0.78rem;"
-                    (click)="removeChild(b.id)"
-                    title="Remover cadastro">
-                    <span aria-hidden="true">🗑️</span>
-                  </button>
-                </div>
-              </div>
-
-              @if ((b.sharedWithEmails?.length ?? 0) > 0 && sharingBabyId() !== b.id) {
-                <div style="margin-top: 0.5rem; padding-top: 0.45rem; border-top: 1px dashed var(--border-subtle); font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
-                  <span>Contas vinculadas:</span>
-                  @for (email of b.sharedWithEmails; track email) {
-                    <span class="badge" style="font-size: 0.7rem;">{{ email }}</span>
-                  }
-                </div>
-              }
-
-              @if (sharingBabyId() === b.id) {
-                <div
-                  style="margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 0.5rem;">
-                  <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary);">
-                    Compartilhar {{ b.name }} com outra conta Google já cadastrada:
-                  </label>
-                  <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-                    <input
-                      type="email"
-                      class="input-field"
-                      style="flex: 1; min-width: 200px; min-height: 36px; font-size: 0.82rem;"
-                      [(ngModel)]="shareEmailInput"
-                      placeholder="exemplo@gmail.com"
-                      (keyup.enter)="shareChild(b)" />
                     <button
                       type="button"
-                      class="btn btn-diaper"
-                      style="min-height: 36px; font-size: 0.78rem;"
-                      (click)="shareChild(b)">
-                      <span aria-hidden="true">➕</span>
-                      <span>Vincular E-mail</span>
+                      class="btn btn-sm"
+                      (click)="toggleSharePanel(b.id)"
+                      [attr.aria-expanded]="sharingBabyId() === b.id"
+                      title="Compartilhar com outra conta Google">
+                      <app-icon name="share" [size]="14" />
+                      <span>Compartilhar</span>
                     </button>
                     <button
                       type="button"
-                      class="btn"
-                      style="min-height: 36px; font-size: 0.78rem;"
-                      (click)="sharingBabyId.set(null)">
-                      <span>Fechar</span>
+                      class="btn btn-icon"
+                      style="color: var(--semantic-critical);"
+                      (click)="removeChild(b.id)"
+                      aria-label="Remover cadastro">
+                      <app-icon name="trash" [size]="15" />
                     </button>
                   </div>
+                </div>
 
-                  @if ((b.sharedWithEmails?.length ?? 0) > 0) {
-                    <div style="display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.2rem;">
-                      <span style="font-size: 0.74rem; color: var(--text-secondary); font-weight: 600;">
-                        E-mails com acesso compartilhado a esta criança:
-                      </span>
-                      <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                @if ((b.sharedWithEmails?.length ?? 0) > 0 && sharingBabyId() !== b.id) {
+                  <div class="text-sm text-secondary">
+                    Compartilhada com: <strong>{{ b.sharedWithEmails?.join(', ') }}</strong>
+                  </div>
+                }
+
+                @if (sharingBabyId() === b.id) {
+                  <div class="surface-subtle stack-sm">
+                    <label class="field-label">
+                      Compartilhar {{ b.name }} com outra conta Google
+                    </label>
+                    <div class="row">
+                      <input
+                        type="email"
+                        class="input-field"
+                        style="flex: 1; min-width: 200px;"
+                        [(ngModel)]="shareEmailInput"
+                        placeholder="exemplo@gmail.com"
+                        (keyup.enter)="shareChild(b)" />
+                      <button type="button" class="btn btn-sm btn-primary" (click)="shareChild(b)">
+                        Vincular
+                      </button>
+                      <button type="button" class="btn btn-sm btn-ghost" (click)="sharingBabyId.set(null)">
+                        Fechar
+                      </button>
+                    </div>
+
+                    @if ((b.sharedWithEmails?.length ?? 0) > 0) {
+                      <div class="row" style="margin-top: 0.25rem;">
                         @for (email of b.sharedWithEmails; track email) {
-                          <span
-                            class="badge"
-                            style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.5rem; font-size: 0.74rem;">
+                          <span class="status-pill">
                             <span>{{ email }}</span>
                             <button
                               type="button"
-                              style="background: none; border: none; color: inherit; cursor: pointer; font-weight: 800; padding: 0 0.15rem;"
+                              style="background: none; border: none; color: inherit; cursor: pointer; display: inline-flex;"
                               title="Remover acesso deste e-mail"
                               (click)="unshareChild(b.id, email)">
-                              ✕
+                              <app-icon name="x" [size]="13" />
                             </button>
                           </span>
                         }
                       </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          }
-        </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
       </section>
 
-      <!-- Formulário para Adicionar Novo Filho(a) à Conta Google -->
-      <section class="card" style="border-top: 4px solid var(--cat-diaper);">
-        <h3 class="section-title">
-          <span aria-hidden="true">➕</span>
-          <span>Cadastrar Nova Criança</span>
-        </h3>
-
-        <div class="grid-2" style="margin-bottom: 0.85rem;">
+      <section class="surface">
+        <div class="section-header">
           <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Nome da Criança</label>
+            <h2 class="section-title">Cadastrar nova criança</h2>
+            <p class="section-subtitle">Dados iniciais de nascimento e medidas atuais</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: var(--space-4);">
+          <div class="field">
+            <label class="field-label">Nome da criança</label>
             <input type="text" class="input-field" [(ngModel)]="name" placeholder="Nome completo" />
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Data de Nascimento</label>
+          <div class="field">
+            <label class="field-label">Data de nascimento</label>
             <input type="date" class="input-field" [(ngModel)]="birthDateInput" />
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">IG — Semanas</label>
-            <input type="number" class="input-field" [(ngModel)]="gestationalWeeks" min="24" max="42" />
+          <div class="field">
+            <label class="field-label">Idade gestacional (semanas)</label>
+            <input type="number" class="input-field tabular" [(ngModel)]="gestationalWeeks" min="24" max="42" />
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">IG — Dias</label>
-            <input type="number" class="input-field" [(ngModel)]="gestationalDays" min="0" max="6" />
+          <div class="field">
+            <label class="field-label">Idade gestacional (dias)</label>
+            <input type="number" class="input-field tabular" [(ngModel)]="gestationalDays" min="0" max="6" />
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Peso (g)</label>
-            <input type="number" class="input-field" [(ngModel)]="currentWeightGrams" min="500" max="20000" />
+          <div class="field">
+            <label class="field-label">Peso (g)</label>
+            <input type="number" class="input-field tabular" [(ngModel)]="currentWeightGrams" min="500" max="20000" />
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Comprimento / Estatura (cm)</label>
-            <input type="number" step="0.5" class="input-field" [(ngModel)]="currentHeightCm" min="30" max="110" />
+          <div class="field">
+            <label class="field-label">Comprimento / estatura (cm)</label>
+            <input type="number" step="0.5" class="input-field tabular" [(ngModel)]="currentHeightCm" min="30" max="110" />
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Perímetro Cefálico — PC (cm)</label>
-            <input type="number" step="0.1" class="input-field" [(ngModel)]="headCircumferenceCm" min="20" max="60" />
+          <div class="field">
+            <label class="field-label">Perímetro cefálico (cm)</label>
+            <input type="number" step="0.1" class="input-field tabular" [(ngModel)]="headCircumferenceCm" min="20" max="60" />
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Sexo</label>
+          <div class="field">
+            <label class="field-label">Sexo</label>
             <select class="input-field" [(ngModel)]="gender">
-              <option value="F">Menina (Feminino)</option>
-              <option value="M">Menino (Masculino)</option>
+              <option value="F">Menina (feminino)</option>
+              <option value="M">Menino (masculino)</option>
             </select>
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Tipo Sanguíneo</label>
+          <div class="field">
+            <label class="field-label">Tipo sanguíneo</label>
             <select class="input-field" [(ngModel)]="bloodType">
               <option value="O+">O+</option>
               <option value="A+">A+</option>
@@ -226,18 +196,13 @@ import { OfficialReferenceComponent } from '../../shared/components/official-ref
           </div>
         </div>
 
-        <button
-          type="button"
-          class="btn btn-diaper"
-          style="width: 100%;"
-          (click)="createChild()">
-          <span aria-hidden="true">👶</span>
-          <span>Cadastrar Criança</span>
+        <button type="button" class="btn btn-primary" style="width: 100%;" (click)="createChild()">
+          Cadastrar criança
         </button>
 
         <details class="info-disclosure">
-          <summary>💡 Sobre a Caderneta e Idade Corrigida para Prematuros (pág. 2, 19 e 89)</summary>
-          <div class="info-disclosure-body">
+          <summary>Idade corrigida para prematuros (p. 2, 19 e 89)</summary>
+          <div class="info-disclosure-body prose">
             <p>
               Para bebês nascidos com menos de 37 semanas (pré-termo), corrige-se a idade diminuindo da idade cronológica o tempo que faltou para completar 40 semanas de gestação.
             </p>
@@ -271,11 +236,13 @@ export class ChildrenManagerComponent implements OnInit {
   bloodType = 'O+';
 
   async ngOnInit(): Promise<void> {
-    if (this.authService.isAuthenticated()) {
+    if (this.authService.isAuthenticated() && this.babyStore.babies().length === 0) {
       await this.loadingOverlay.runWithLoading(
         () => this.routineStore.loadFamilyAndBabies(),
         'Carregando cadastro das crianças...'
       );
+    } else if (this.authService.isAuthenticated()) {
+      void this.routineStore.loadFamilyAndBabies();
     }
   }
 
@@ -289,11 +256,11 @@ export class ChildrenManagerComponent implements OnInit {
 
   async createChild(): Promise<void> {
     if (!this.name.trim()) {
-      this.popupAlert.incompleteForm('Informe o nome do filho(a) para realizar o cadastro.');
+      this.popupAlert.incompleteForm('Informe o nome da criança para realizar o cadastro.');
       return;
     }
     if (!this.birthDateInput) {
-      this.popupAlert.incompleteForm('Informe a data de nascimento do filho(a).');
+      this.popupAlert.incompleteForm('Informe a data de nascimento da criança.');
       return;
     }
     if (
