@@ -1,57 +1,57 @@
 import { Component, inject } from '@angular/core';
 import { RoutineStore } from '../../../../core/state/routine.store';
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-daily-summary-cards',
   standalone: true,
-  imports: [DurationPipe],
+  imports: [DurationPipe, IconComponent],
   template: `
-    <div class="grid-3">
-      <!-- Card 1: Última Mamada / Alimentação -->
-      <div class="card" style="border-top: 4px solid var(--cat-feeding); padding: 0.85rem 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="badge badge-feeding">🤱 ALIMENTAÇÃO</span>
-          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">
-            Próx. mama: {{ store.lastBreastSide() === 'Left' ? 'Direita' : 'Esquerda' }}
+    <section class="metric-strip cols-3" aria-label="Resumo do dia">
+      <div class="metric-cell">
+        <div class="metric-label">
+          <span class="row" style="gap: 0.45rem;">
+            <span class="cat-dot feeding" aria-hidden="true"></span>
+            <span>Alimentação</span>
           </span>
+          <span class="text-muted">Próxima: {{ store.lastBreastSide() === 'Left' ? 'Direita' : 'Esquerda' }}</span>
         </div>
-        <div style="font-size: 1.08rem; font-weight: 800; margin-top: 0.45rem;">
-          {{ store.lastFeedingSummary() }}
-        </div>
+        <div class="metric-value">{{ store.lastFeedingSummary() }}</div>
       </div>
 
-      <!-- Card 2: Troca de Fraldas e Hidratação -->
-      <div class="card" style="border-top: 4px solid var(--cat-diaper); padding: 0.85rem 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="badge badge-diaper">🧷 FRALDAS HOJE</span>
-          <span style="font-size: 0.75rem; font-weight: 700;">
-            {{ store.urineOrMixedCount() }}💧 • {{ store.stoolOrMixedCount() }}💩 ({{ store.totalDiaperChanges() }} total)
+      <div class="metric-cell">
+        <div class="metric-label">
+          <span class="row" style="gap: 0.45rem;">
+            <span class="cat-dot diaper" aria-hidden="true"></span>
+            <span>Fraldas hoje</span>
           </span>
+          <span class="tabular">{{ store.urineOrMixedCount() }} urina · {{ store.stoolOrMixedCount() }} evac.</span>
         </div>
-        <div style="font-size: 1.08rem; font-weight: 800; margin-top: 0.45rem;">
-          {{ store.lastDiaperSummary() }}
-        </div>
+        <div class="metric-value">{{ store.lastDiaperSummary() }}</div>
         @if (store.isLowHydrationAlert()) {
-          <div style="font-size: 0.76rem; color: var(--cat-health); font-weight: 700; margin-top: 0.2rem;">
-            ⚠️ {{ store.hydrationStatusMessage() }}
+          <div class="clinical-alert" style="margin-top: 0.35rem; padding: 0.45rem 0.65rem;">
+            <app-icon name="alert-triangle" [size]="15" />
+            <span>{{ store.hydrationStatusMessage() }}</span>
           </div>
+        } @else {
+          <div class="metric-meta tabular">{{ store.totalDiaperChanges() }} troca(s) nas últimas 24h</div>
         }
       </div>
 
-      <!-- Card 3: Sono do Dia -->
-      <div class="card" style="border-top: 4px solid var(--cat-sleep); padding: 0.85rem 1rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span class="badge badge-sleep">💤 SONO HOJE</span>
-          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700;">
-            Meta: {{ store.expectedNaps() }} sonecas
+      <div class="metric-cell">
+        <div class="metric-label">
+          <span class="row" style="gap: 0.45rem;">
+            <span class="cat-dot sleep" aria-hidden="true"></span>
+            <span>Sono hoje</span>
           </span>
+          <span class="tabular">Meta: {{ store.expectedNaps() }} sonecas</span>
         </div>
-        <div style="font-size: 1.08rem; font-weight: 800; margin-top: 0.45rem;">
-          {{ store.napCount() }}/{{ store.expectedNaps() }} sonecas ({{ store.totalSleepMinutes() | duration }})
+        <div class="metric-value tabular">
+          {{ store.napCount() }}/{{ store.expectedNaps() }} sonecas · {{ store.totalSleepMinutes() | duration }}
         </div>
       </div>
-    </div>
+    </section>
   `
 })
 export class DailySummaryCardsComponent {

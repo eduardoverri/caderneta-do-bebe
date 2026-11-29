@@ -1,57 +1,280 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject, signal } from '@angular/core';
 import { RoutineStore } from '../../../core/state/routine.store';
+import { IconComponent } from '../icon/icon.component';
+
+export type QuickNavTarget =
+  | 'dashboard'
+  | 'sleep'
+  | 'feeding'
+  | 'diapers'
+  | 'health'
+  | 'growth'
+  | 'milestones'
+  | 'caderneta';
 
 @Component({
   selector: 'app-quick-action-bar',
   standalone: true,
+  imports: [IconComponent],
+  styles: [`
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: var(--space-4);
+    }
+
+    .sheet-title {
+      font-size: var(--text-heading);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
+
+    .sheet-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+    }
+
+    .sheet-action:hover {
+      background: var(--bg-surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .sheet-action-lead {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .sheet-action-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-surface-subtle);
+      color: var(--accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-action-title {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sheet-action-sub {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    .sheet-secondary-links {
+      margin-top: var(--space-4);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+  `],
   template: `
-    <footer
-      role="contentinfo"
-      aria-label="Rodapé de Registro Rápido 1-Toque"
+    <nav
+      aria-label="Navegação inferior"
       class="pwa-bottom-dock no-print">
       <button
         type="button"
-        class="quick-icon-btn btn-feeding"
-        (click)="quickBreast1Tap()"
-        [attr.aria-label]="'Registrar mamada em livre demanda (' + (store.lastBreastSide() === 'Left' ? 'Próximo: Direito' : 'Próximo: Esquerdo') + ')'"
-        [title]="'Registrar mamada em livre demanda (' + (store.lastBreastSide() === 'Left' ? 'Próx: Dir' : 'Próx: Esq') + ')'">
-        <span aria-hidden="true">🤱</span>
+        class="dock-item"
+        [class.active]="activeSection === 'dashboard'"
+        (click)="navigateTab.emit('dashboard')">
+        <app-icon name="home" [size]="20" />
+        <span>Hoje</span>
       </button>
 
       <button
         type="button"
-        class="quick-icon-btn btn-sleep"
-        (click)="quickNap1Tap()"
-        aria-label="Registrar sono do bebê (1 toque)"
-        title="Registrar sono do bebê (1 toque)">
-        <span aria-hidden="true">💤</span>
+        class="dock-item"
+        [class.active]="activeSection === 'health'"
+        (click)="navigateTab.emit('health')">
+        <app-icon name="heart-pulse" [size]="20" />
+        <span>Saúde</span>
       </button>
 
       <button
         type="button"
-        class="quick-icon-btn btn-diaper"
-        (click)="quickDiaper1Tap()"
-        aria-label="Registrar troca de fralda U2 (1 toque)"
-        title="Registrar troca de fralda U2 (1 toque)">
-        <span aria-hidden="true">🧷</span>
+        class="dock-item dock-item-primary"
+        (click)="openQuickSheet()"
+        aria-label="Abrir registro rápido de rotina">
+        <span class="dock-fab" aria-hidden="true">
+          <app-icon name="plus" [size]="20" [strokeWidth]="2.2" />
+        </span>
+        <span>Registrar</span>
       </button>
 
       <button
         type="button"
-        class="quick-icon-btn btn-health"
-        (click)="navigateTab.emit('health')"
-        aria-label="Registrar vacinação, suplementação ou medicação"
-        title="Registrar vacinação, suplementação ou medicação">
-        <span aria-hidden="true">💊</span>
+        class="dock-item"
+        [class.active]="activeSection === 'development'"
+        (click)="navigateTab.emit('growth')">
+        <app-icon name="trending-up" [size]="20" />
+        <span>Crescimento</span>
       </button>
-    </footer>
+
+      <button
+        type="button"
+        class="dock-item"
+        [class.active]="activeSection === 'caderneta'"
+        (click)="navigateTab.emit('caderneta')">
+        <app-icon name="book" [size]="20" />
+        <span>Caderneta</span>
+      </button>
+    </nav>
+
+    <dialog
+      #quickSheet
+      class="sheet-dialog no-print"
+      closedby="any"
+      aria-labelledby="quick-sheet-title"
+      (close)="isOpen.set(false)">
+      <div class="sheet-header">
+        <h2 id="quick-sheet-title" class="sheet-title">Registro rápido</h2>
+        <button
+          type="button"
+          class="btn btn-icon"
+          (click)="closeQuickSheet()"
+          aria-label="Fechar folha de registro rápido">
+          <app-icon name="x" [size]="18" />
+        </button>
+      </div>
+
+      <div class="sheet-grid">
+        <button type="button" class="sheet-action" (click)="quickBreast1Tap()">
+          <span class="sheet-action-lead">
+            <span class="sheet-action-icon"><app-icon name="droplet" [size]="19" /></span>
+            <span>
+              <span class="sheet-action-title" style="display: block;">Mamada em livre demanda</span>
+              <span class="sheet-action-sub" style="display: block;">
+                Registrar 15 min · Próxima mama: {{ store.lastBreastSide() === 'Left' ? 'Direita' : 'Esquerda' }}
+              </span>
+            </span>
+          </span>
+          <app-icon name="chevron-right" [size]="16" />
+        </button>
+
+        <button type="button" class="sheet-action" (click)="quickNap1Tap()">
+          <span class="sheet-action-lead">
+            <span class="sheet-action-icon"><app-icon name="moon" [size]="19" /></span>
+            <span>
+              <span class="sheet-action-title" style="display: block;">Soneca no berço</span>
+              <span class="sheet-action-sub" style="display: block;">Registrar 60 min · Posição segura</span>
+            </span>
+          </span>
+          <app-icon name="chevron-right" [size]="16" />
+        </button>
+
+        <button type="button" class="sheet-action" (click)="quickDiaper1Tap()">
+          <span class="sheet-action-lead">
+            <span class="sheet-action-icon"><app-icon name="diaper" [size]="19" /></span>
+            <span>
+              <span class="sheet-action-title" style="display: block;">Troca de fralda habitual</span>
+              <span class="sheet-action-sub" style="display: block;">Registrar código U2 · Urina volume médio</span>
+            </span>
+          </span>
+          <app-icon name="chevron-right" [size]="16" />
+        </button>
+      </div>
+
+      <div class="sheet-secondary-links">
+        <button type="button" class="btn btn-sm" (click)="openDetailed('feeding')">
+          <app-icon name="clock" [size]="15" />
+          <span>Cronômetro de mamada</span>
+        </button>
+        <button type="button" class="btn btn-sm" (click)="openDetailed('sleep')">
+          <app-icon name="moon" [size]="15" />
+          <span>Cronômetro de sono</span>
+        </button>
+        <button type="button" class="btn btn-sm" (click)="openDetailed('diapers')">
+          <app-icon name="diaper" [size]="15" />
+          <span>Fralda detalhada</span>
+        </button>
+        <button type="button" class="btn btn-sm" (click)="openDetailed('health')">
+          <app-icon name="pill" [size]="15" />
+          <span>Dose segura</span>
+        </button>
+      </div>
+    </dialog>
   `
 })
-export class QuickActionBarComponent {
+export class QuickActionBarComponent implements AfterViewInit {
   readonly store = inject(RoutineStore);
-  @Output() readonly navigateTab = new EventEmitter<string>();
+  @Input() activeSection = 'dashboard';
+  @Output() readonly navigateTab = new EventEmitter<QuickNavTarget>();
+
+  @ViewChild('quickSheet') quickSheetRef?: ElementRef<HTMLDialogElement>;
+  readonly isOpen = signal(false);
+
+  ngAfterViewInit(): void {
+    const dialog = this.quickSheetRef?.nativeElement;
+    if (!dialog || typeof HTMLDialogElement === 'undefined') return;
+
+    // Fallback obrigatório para navegadores sem suporte nativo a <dialog closedby="any"> (ex.: Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event: MouseEvent) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) {
+          dialog.close();
+        }
+      });
+    }
+  }
+
+  openQuickSheet(): void {
+    const dialog = this.quickSheetRef?.nativeElement;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      this.isOpen.set(true);
+    }
+  }
+
+  closeQuickSheet(): void {
+    const dialog = this.quickSheetRef?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
+    }
+  }
+
+  openDetailed(target: QuickNavTarget): void {
+    this.closeQuickSheet();
+    this.navigateTab.emit(target);
+  }
 
   async quickBreast1Tap(): Promise<void> {
+    this.closeQuickSheet();
     const nextSide = this.store.lastBreastSide() === 'Left' ? 'Right' : 'Left';
     await this.store.logQuickBreastfeeding({
       side: nextSide,
@@ -63,6 +286,7 @@ export class QuickActionBarComponent {
   }
 
   async quickNap1Tap(): Promise<void> {
+    this.closeQuickSheet();
     await this.store.logSleepSession({
       sleepType: 'Nap',
       durationMinutes: 60,
@@ -71,16 +295,17 @@ export class QuickActionBarComponent {
       sleepQuality: 'Good',
       awakeningsCount: 0,
       hadResistance: false,
-      notes: 'Sono registrado via Barra Rápida 1-Toque (de barriga para cima, lugar tranquilo, arejado e limpo — pág. 17).'
+      notes: 'Sono registrado via registro rápido (de barriga para cima, lugar tranquilo, arejado e limpo, pág. 17).'
     });
   }
 
   async quickDiaper1Tap(): Promise<void> {
+    this.closeQuickSheet();
     await this.store.logQuickDiaper({
       code: 'U2',
       volumeLevel: 2,
       barrierCreamApplied: true,
-      notes: 'Troca de fralda U2 (limpeza preferencialmente com água, sem uso de talco — pág. 18) registrada com 1 toque.'
+      notes: 'Troca de fralda U2 (limpeza preferencialmente com água, sem uso de talco, pág. 18) registrada via atalho rápido.'
     });
   }
 }

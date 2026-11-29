@@ -3,148 +3,175 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { RoutineStore } from '../../core/state/routine.store';
 import { PopupAlertService } from '../../core/services/popup-alert.service';
+import { NightModeToggleComponent } from '../../shared/components/night-mode-toggle/night-mode-toggle.component';
 
 @Component({
   selector: 'app-google-login',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, NightModeToggleComponent],
   styles: [`
+    .login-stage {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(900px 460px at 50% -10%, var(--accent-soft), transparent 70%),
+        var(--bg-canvas);
+      padding: calc(1rem + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-5);
+    }
+
+    .login-topbar {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .login-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .login-brand-name {
+      font-family: var(--font-editorial);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .login-center {
+      max-width: 720px;
+      width: 100%;
+      margin: auto;
+      padding: var(--space-5) 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .login-heading {
+      font-family: var(--font-editorial);
+      font-size: clamp(2.4rem, 6vw, 4.25rem);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      max-width: 16ch;
+    }
+
+    .login-lead {
+      font-size: var(--text-body);
+      color: var(--text-secondary);
+      max-width: 48ch;
+      line-height: 1.6;
+    }
+
+    .login-cta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .login-google-slot {
+      min-height: 44px;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .login-illustration-frame {
+      margin-top: var(--space-4);
+      width: 100%;
+      max-width: 640px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 0.75rem;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .login-illustration {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      object-position: center 22%;
+      border-radius: var(--radius-md);
+      display: block;
+    }
+
+    .login-footer {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .login-dev-config {
+      width: 100%;
+      max-width: 520px;
+      text-align: left;
+    }
+
     .auth-loading-overlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(12, 11, 10, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 1.5rem;
-      animation: authFadeIn 0.2s ease-out;
       cursor: wait;
       user-select: none;
     }
 
     .auth-loading-modal {
-      background: var(--bg-surface, #ffffff);
-      color: var(--text-primary, #1e293b);
-      border: 1px solid var(--border-strong, #cbd5e1);
-      border-top: 5px solid var(--cat-sleep, #6366f1);
-      border-radius: 20px;
-      padding: 2.25rem 2rem;
-      max-width: 400px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 2rem;
+      max-width: 360px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--shadow-floating);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 1.25rem;
-      animation: authScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .auth-spinner-container {
-      position: relative;
-      width: 76px;
-      height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      gap: 0.9rem;
     }
 
     .auth-spinner {
-      position: absolute;
-      inset: 0;
-      border: 4px solid var(--cat-sleep-bg, rgba(99, 102, 241, 0.2));
-      border-top-color: var(--cat-sleep, #6366f1);
-      border-right-color: var(--cat-sleep, #6366f1);
+      width: 32px;
+      height: 32px;
+      border: 2.5px solid var(--border-hairline);
+      border-top-color: var(--accent-primary);
       border-radius: 50%;
-      animation: authSpin 0.9s linear infinite;
-    }
-
-    .auth-spinner-logo {
-      width: 40px;
-      height: 40px;
-      object-fit: contain;
-      border-radius: 10px;
-      animation: authPulse 2s ease-in-out infinite;
-    }
-
-    .auth-loading-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin: 0 0 0.4rem 0;
-      color: var(--text-primary);
-    }
-
-    .auth-loading-desc {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      line-height: 1.45;
-      margin: 0;
-    }
-
-    .auth-loading-bar {
-      width: 100%;
-      height: 4px;
-      background: var(--bg-surface-elevated, #f1f5f9);
-      border-radius: 999px;
-      overflow: hidden;
-      position: relative;
-      margin-top: 0.25rem;
-    }
-
-    .auth-loading-bar-inner {
-      position: absolute;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 40%;
-      background: var(--cat-sleep, #6366f1);
-      border-radius: 999px;
-      animation: authBarSlide 1.4s ease-in-out infinite;
+      animation: authSpin 800ms linear infinite;
     }
 
     @keyframes authSpin {
       to { transform: rotate(360deg); }
     }
-
-    @keyframes authPulse {
-      0%, 100% { transform: scale(1); opacity: 0.95; }
-      50% { transform: scale(1.08); opacity: 1; }
-    }
-
-    @keyframes authFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes authScaleIn {
-      from { opacity: 0; transform: scale(0.92) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    @keyframes authBarSlide {
-      0% { left: -40%; width: 30%; }
-      50% { left: 30%; width: 50%; }
-      100% { left: 100%; width: 30%; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .auth-spinner {
-        animation-duration: 2s;
-      }
-      .auth-spinner-logo,
-      .auth-loading-modal,
-      .auth-loading-overlay,
-      .auth-loading-bar-inner {
-        animation: none !important;
-      }
-    }
   `],
   template: `
     @if (isLoading()) {
-      <!-- Overlay de Bloqueio de Tela com Loading Durante Autenticação -->
       <div
         class="auth-loading-overlay"
         role="status"
@@ -152,96 +179,92 @@ import { PopupAlertService } from '../../core/services/popup-alert.service';
         aria-label="Autenticação em andamento"
         tabindex="-1">
         <div class="auth-loading-modal">
-          <div class="auth-spinner-container">
-            <div class="auth-spinner" aria-hidden="true"></div>
-            <img
-              src="app-icon.png"
-              alt=""
-              class="auth-spinner-logo"
-              aria-hidden="true" />
-          </div>
+          <div class="auth-spinner" aria-hidden="true"></div>
           <div>
-            <h2 class="auth-loading-title">Autenticando...</h2>
-            <p class="auth-loading-desc">
-              Conectando com o Google e preparando a sua Caderneta do Bebê. Por favor, aguarde.
+            <h2 class="text-heading" style="justify-content: center;">Entrando na sua caderneta</h2>
+            <p class="text-sm text-secondary" style="margin-top: 0.25rem;">
+              Conectando sua conta Google e carregando os registros.
             </p>
-          </div>
-          <div class="auth-loading-bar" aria-hidden="true">
-            <div class="auth-loading-bar-inner"></div>
           </div>
         </div>
       </div>
     }
 
-    <div style="margin: 3rem auto;">
-      <section class="card" style="border-top: 5px solid var(--cat-sleep); padding: 2rem;">
-        <div style="text-align: center; margin-bottom: 1.75rem;">
-          <img
-            src="app-icon.png"
-            alt="Caderneta do Bebê"
-            style="width: 72px; height: 72px; object-fit: contain; margin-bottom: 0.5rem;" />
-          <h1 style="font-size: 1.55rem; font-weight: 800;">Caderneta do Bebê — Passaporte da Cidadania</h1>
-          <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.4rem;">
-            Autentique-se via <strong>Google SSO</strong>. Sua conta de usuário é criada automaticamente a partir da sua conta Google e todos os registros da <strong>Caderneta da Criança (5ª Edição — MS)</strong> e da rotina automatizada ficam isolados por usuário.
-          </p>
+    <div class="login-stage">
+      <header class="login-topbar">
+        <div class="login-brand">
+          <img src="app-icon.svg" alt="" class="pwa-brand-logo" />
+          <span class="login-brand-name">Caderneta do Bebê</span>
         </div>
+        <app-night-mode-toggle />
+      </header>
 
-        <!-- Botão Oficial Renderizado pelo Google Identity Services (OIDC ID Token + One Tap) -->
-        <div style="display: flex; justify-content: center; margin-bottom: 1rem; min-height: 44px;">
-          <div #googleBtnContainer></div>
-        </div>
+      <section class="login-center">
+        <h1 class="login-heading">A caderneta do seu filho, viva todos os dias</h1>
+        <p class="login-lead">
+          Acompanhe sono, mamadas, vacinas e o crescimento com a 5ª edição oficial da Caderneta da Criança em um só lugar.
+        </p>
 
-        <!-- Botão Direto Google OAuth 2.0 SSO Popup (initTokenClient) -->
-        <div class="card-elevated" style="text-align: center; padding: 1.25rem;">
-          <button
-            type="button"
-            class="btn btn-sleep"
-            style="width: 100%; font-size: 0.96rem; padding: 0.85rem 1.2rem;"
-            [disabled]="isLoading()"
-            (click)="signInWithGoogleSsoPopup()">
-            <span aria-hidden="true">🌐</span>
-            <span>{{ isLoading() ? 'Autenticando via Google SSO...' : 'Continuar com o Google (SSO)' }}</span>
-          </button>
+        <div class="login-cta-wrap">
+          <div class="login-google-slot" [style.display]="gisButtonRendered() ? 'flex' : 'none'">
+            <div #googleBtnContainer></div>
+          </div>
+
+          @if (!gisButtonRendered()) {
+            <button
+              type="button"
+              class="btn btn-primary"
+              style="width: 100%; min-height: 46px;"
+              [disabled]="isLoading()"
+              (click)="signInWithGoogleSsoPopup()">
+              <span>{{ isLoading() ? 'Conectando...' : 'Entrar com o Google' }}</span>
+            </button>
+          }
 
           @if (!authService.googleClientId() && authService.allowClientIdConfig()) {
-            <p style="font-size: 0.8rem; color: var(--cat-milestone); margin-top: 0.75rem; font-weight: 600;">
-              ⚠️ Configure o seu Google OAuth 2.0 Client ID abaixo (ou em <code>appsettings.json</code> / variável <code>GOOGLE_CLIENT_ID</code>) para habilitar o popup do Google SSO.
+            <p class="text-sm" style="color: var(--semantic-warning-ink);">
+              Defina o Google OAuth Client ID nas configurações locais abaixo para entrar.
             </p>
           }
         </div>
 
-        <!-- Configuração do Google Cloud OAuth 2.0 Client ID (Exibida apenas quando GOOGLE_CLIENT_ID não está definido no ambiente) -->
-        @if (authService.allowClientIdConfig()) {
-          <div style="margin-top: 1.25rem; text-align: center;">
-            <button
-              type="button"
-              class="btn"
-              style="min-height: 32px; font-size: 0.76rem; padding: 0.3rem 0.75rem;"
-              (click)="showClientIdConfig.set(!showClientIdConfig())">
-              ⚙️ Configurar Google OAuth 2.0 Client ID
-            </button>
+        <figure class="login-illustration-frame">
+          <img
+            src="imagens/p001_ilustracao_capa.jpg"
+            alt="Ilustração oficial da Caderneta da Criança do Ministério da Saúde"
+            class="login-illustration" />
+        </figure>
+      </section>
 
-            @if (showClientIdConfig() || !authService.googleClientId()) {
-              <div class="card-elevated" style="margin-top: 0.75rem; text-align: left;">
-                <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.3rem;">
-                  Google Cloud OAuth 2.0 Client ID:
-                </label>
-                <div style="display: flex; gap: 0.5rem;">
+      <footer class="login-footer">
+        <p class="text-sm text-muted">
+          Baseado na Caderneta da Criança (5ª ed., Ministério da Saúde)
+        </p>
+
+        @if (authService.allowClientIdConfig()) {
+          <details class="info-disclosure login-dev-config" [open]="!authService.googleClientId()">
+            <summary>Configuração local de autenticação Google</summary>
+            <div class="info-disclosure-body">
+              <div class="field">
+                <label class="field-label" for="oauth-client-id">Google Cloud OAuth 2.0 Client ID</label>
+                <div class="row">
                   <input
+                    id="oauth-client-id"
                     type="text"
                     class="input-field"
+                    style="flex: 1; min-width: 220px;"
                     [(ngModel)]="clientIdInput"
                     placeholder="seu-client-id.apps.googleusercontent.com" />
-                  <button type="button" class="btn btn-diaper" (click)="saveClientId()">Salvar</button>
+                  <button type="button" class="btn btn-primary" (click)="saveClientId()">Salvar</button>
                 </div>
-                <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.4rem;">
-                  Em Google Cloud Console → APIs &amp; Services → Credentials, adicione <code>http://localhost:4200</code> em <em>Authorized JavaScript origins</em>.
-                </p>
               </div>
-            }
-          </div>
+              <p class="text-sm text-muted">
+                Em Google Cloud Console, adicione <code>http://localhost:4200</code> nas origens JavaScript autorizadas.
+              </p>
+            </div>
+          </details>
         }
-      </section>
+      </footer>
     </div>
   `
 })
@@ -254,7 +277,7 @@ export class GoogleLoginComponent implements AfterViewInit {
   @Output() readonly loggedIn = new EventEmitter<void>();
 
   readonly isLoading = signal(false);
-  readonly showClientIdConfig = signal(false);
+  readonly gisButtonRendered = signal(false);
   clientIdInput = '';
 
   async ngAfterViewInit(): Promise<void> {
@@ -270,8 +293,8 @@ export class GoogleLoginComponent implements AfterViewInit {
       await this.routineStore.initialize();
       this.loggedIn.emit();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Falha na autenticação Google SSO.';
-      this.popupAlert.error(msg, 'Erro de Autenticação Google SSO', { skipHistory: true });
+      const msg = err instanceof Error ? err.message : 'Não foi possível concluir a autenticação com o Google.';
+      this.popupAlert.error(msg, 'Falha na autenticação', { skipHistory: true });
     } finally {
       this.isLoading.set(false);
     }
@@ -314,8 +337,8 @@ export class GoogleLoginComponent implements AfterViewInit {
               this.loggedIn.emit();
             } catch {
               this.popupAlert.error(
-                'Falha ao validar a credencial de autenticação no servidor.',
-                'Erro de Autenticação',
+                'Não foi possível validar sua sessão no servidor.',
+                'Erro de autenticação',
                 { skipHistory: true }
               );
             } finally {
@@ -324,14 +347,17 @@ export class GoogleLoginComponent implements AfterViewInit {
           }
         });
         g.renderButton(this.googleBtnContainer.nativeElement, {
-          theme: 'filled_blue',
+          theme: 'outline',
           size: 'large',
-          shape: 'pill',
-          text: 'signin_with',
+          shape: 'rectangular',
+          text: 'continue_with',
           width: 320
         });
+        this.gisButtonRendered.set(true);
         g.prompt();
-      } catch { }
+      } catch {
+        this.gisButtonRendered.set(false);
+      }
     }
   }
 }

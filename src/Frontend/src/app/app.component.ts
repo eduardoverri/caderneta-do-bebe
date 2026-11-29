@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { AuthService } from './core/auth/auth.service';
@@ -12,7 +12,8 @@ import { NightModeToggleComponent } from './shared/components/night-mode-toggle/
 import { AlertBannerComponent } from './shared/components/alert-banner/alert-banner.component';
 import { LoadingOverlayComponent } from './shared/components/loading-overlay/loading-overlay.component';
 import { LoadingOverlayService } from './core/services/loading-overlay.service';
-import { QuickActionBarComponent } from './shared/components/quick-action-bar/quick-action-bar.component';
+import { QuickActionBarComponent, QuickNavTarget } from './shared/components/quick-action-bar/quick-action-bar.component';
+import { AppIconName, IconComponent } from './shared/components/icon/icon.component';
 import { GoogleLoginComponent } from './features/auth/google-login.component';
 import { ChildrenManagerComponent } from './features/children/children-manager.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
@@ -23,6 +24,10 @@ import { DiapersTrackerComponent } from './features/diapers-tracker/diapers-trac
 import { HealthComponent } from './features/health-medications/health.component';
 import { MilestonesComponent } from './features/milestones/milestones.component';
 import { GrowthTrackerComponent } from './features/growth-tracker/growth-tracker.component';
+
+type PrimarySection = 'dashboard' | 'routine' | 'health' | 'development' | 'caderneta' | 'children';
+type RoutineSubTab = 'sleep' | 'feeding' | 'diapers';
+type DevelopmentSubTab = 'growth' | 'milestones';
 
 @Component({
   selector: 'app-root',
@@ -35,6 +40,7 @@ import { GrowthTrackerComponent } from './features/growth-tracker/growth-tracker
     AlertBannerComponent,
     LoadingOverlayComponent,
     QuickActionBarComponent,
+    IconComponent,
     GoogleLoginComponent,
     ChildrenManagerComponent,
     DashboardComponent,
@@ -46,239 +52,376 @@ import { GrowthTrackerComponent } from './features/growth-tracker/growth-tracker
     MilestonesComponent,
     GrowthTrackerComponent
   ],
-  template: `
-    <div class="pwa-shell">
-      <!-- Loading Overlay Bloqueando a Tela com Informações de Carga de Dados -->
-      <app-loading-overlay />
+  styles: [`
+    .header-panel-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 var(--space-4) var(--space-3);
+    }
 
-      <!-- Stack Global de Alertas Pop-up (Sucesso, Erro, Aviso e Informação) -->
+    .header-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow-floating);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .alert-bell-btn {
+      position: relative;
+    }
+
+    .alert-count-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    .baby-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .baby-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .baby-menu-item:hover {
+      background: var(--bg-surface-subtle);
+    }
+
+    .baby-menu-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      font-weight: 600;
+    }
+
+    .alert-history-item {
+      padding: 0.65rem 0;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+
+    .alert-history-item:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .subnav-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+  `],
+  template: `
+    <div class="pwa-shell" [class.has-bottom-dock]="authService.isAuthenticated() && babyStore.hasBabies()">
+      <app-loading-overlay />
       <app-alert-banner />
 
-      <!-- Cabeçalho PWA Mobile: Nome do Aplicativo + Menu de Navegação Principal -->
-      <header class="pwa-header no-print">
-        <div class="pwa-topbar">
-          <div class="pwa-brand">
-            <img src="app-icon.png" alt="Caderneta do Bebê" class="pwa-brand-logo" />
-            <div style="min-width: 0;">
-              <div class="pwa-brand-title">Caderneta do Bebê</div>
-              @if (authService.isAuthenticated() && babyStore.hasBabies()) {
-                <div style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                  {{ babyStore.activeBaby().name }} • {{ babyStore.activeBaby() | babyAge }}
-                </div>
-              }
-            </div>
-          </div>
+      @if (authService.isAuthenticated()) {
+        <header class="pwa-header no-print">
+          <div class="pwa-header-inner">
+            <button
+              type="button"
+              class="pwa-brand"
+              (click)="selectSection('dashboard')"
+              aria-label="Ir para a tela Hoje">
+              <img src="app-icon.svg" alt="" class="pwa-brand-logo" />
+              <span class="pwa-brand-title">Caderneta do Bebê</span>
+            </button>
 
-          <div style="display: flex; align-items: center; gap: 0.4rem;">
-            @if (authService.isAuthenticated() && babyStore.babies().length > 1) {
-              <select
-                class="input-field"
-                style="width: auto; min-height: 36px; padding: 0.25rem 0.55rem; font-size: 0.78rem; font-weight: 700;"
-                [ngModel]="babyStore.selectedBabyId()"
-                (ngModelChange)="onBabyChange($event)"
-                aria-label="Alternar filho ativo">
-                @for (b of babyStore.babies(); track b.id) {
-                  <option [value]="b.id">👶 {{ b.name }}</option>
-                }
-              </select>
-            }
-
-            @if (authService.isAuthenticated() && babyStore.hasBabies()) {
-              <button
-                type="button"
-                class="btn"
-                style="position: relative; min-height: 36px; padding: 0 0.55rem; border-radius: 11px; gap: 0.25rem;"
-                (click)="toggleAlertsPanel()"
-                [attr.aria-expanded]="alertsOpen()"
-                aria-label="Histórico dos últimos 100 alertas do bebê"
-                title="Últimos 100 alertas do bebê">
-                <span aria-hidden="true" style="font-size: 1rem;">🔔</span>
-                @if (popupAlert.activeBabyAlerts().length > 0) {
-                  <span
-                    class="badge badge-sleep"
-                    style="padding: 0.1rem 0.38rem; font-size: 0.68rem;">
-                    {{ popupAlert.activeBabyAlerts().length }}
-                  </span>
-                }
-              </button>
-            }
-
-            <app-night-mode-toggle />
-
-            @if (authService.isAuthenticated()) {
-              <button
-                type="button"
-                class="btn"
-                style="min-height: 36px; width: 38px; padding: 0; border-radius: 11px;"
-                (click)="toggleMenuPanel()"
-                [attr.aria-expanded]="menuOpen()"
-                aria-label="Abrir menu de navegação e conta">
-                <span aria-hidden="true" style="font-size: 1.1rem;">{{ menuOpen() ? '✕' : '☰' }}</span>
-              </button>
-            }
-          </div>
-        </div>
-
-        @if (authService.isAuthenticated()) {
-          <!-- Menu de Navegação Principal no Cabeçalho (Deslizante Horizontal tipo App Mobile) -->
-          <nav aria-label="Menu de Navegação Principal" class="pwa-nav-scroller">
-            @for (tab of tabs; track tab.id) {
-              <button
-                type="button"
-                class="pwa-nav-pill"
-                [class.active]="activeTab() === tab.id"
-                (click)="selectTab(tab.id)">
-                <span aria-hidden="true">{{ tab.icon }}</span>
-                <span>{{ tab.label }}</span>
-              </button>
-            }
-          </nav>
-
-          <!-- Painel no Cabeçalho: Lista dos Últimos 100 Alertas por Bebê (com Data e Hora) -->
-          @if (alertsOpen() && babyStore.hasBabies()) {
-            <div
-              class="card-elevated"
-              style="margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.6rem; max-height: 340px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                <div style="font-size: 0.82rem; font-weight: 800; display: flex; align-items: center; gap: 0.4rem;">
-                  <span aria-hidden="true">🔔</span>
-                  <span>Últimos Alertas • {{ babyStore.activeBaby().name }} ({{ popupAlert.activeBabyAlerts().length }}/100)</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.35rem;">
-                  @if (popupAlert.activeBabyAlerts().length > 0) {
-                    <button
-                      type="button"
-                      class="btn"
-                      style="min-height: 30px; padding: 0.2rem 0.55rem; font-size: 0.72rem;"
-                      (click)="popupAlert.clearHistoryForBaby(babyStore.selectedBabyId())">
-                      <span>Limpar</span>
-                    </button>
-                  }
-                  <button
-                    type="button"
-                    class="btn"
-                    style="min-height: 30px; padding: 0.2rem 0.55rem; font-size: 0.72rem;"
-                    (click)="alertsOpen.set(false)"
-                    aria-label="Fechar histórico de alertas">
-                    ✕
-                  </button>
-                </div>
-              </div>
-
-              @if (popupAlert.activeBabyAlerts().length === 0) {
-                <div style="font-size: 0.8rem; color: var(--text-secondary); padding: 0.65rem 0; text-align: center;">
-                  Nenhum alerta registrado para {{ babyStore.activeBaby().name }}.
-                </div>
-              } @else {
-                <div style="overflow-y: auto; display: flex; flex-direction: column; gap: 0.45rem; padding-right: 0.2rem;">
-                  @for (item of popupAlert.activeBabyAlerts(); track item.id) {
-                    <div
-                      class="card"
-                      style="margin-bottom: 0; padding: 0.55rem 0.75rem; border-left: 4px solid var(--cat-sleep);"
-                      [style.border-left-color]="getAlertColor(item.type)">
-                      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                        <span style="font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; gap: 0.3rem;">
-                          <span aria-hidden="true">{{ getAlertIcon(item.type) }}</span>
-                          <span>{{ item.title }}</span>
-                        </span>
-                        <span style="font-size: 0.7rem; color: var(--text-secondary); font-weight: 700;">
-                          {{ item.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}
-                        </span>
-                      </div>
-                      <div style="font-size: 0.8rem; margin-top: 0.2rem; color: var(--text-primary); font-weight: 600;">
-                        {{ item.message }}
-                      </div>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          }
-
-          <!-- Gaveta / Menu Expandido no Cabeçalho (Navegação Completa + Conta Google + Seletor de Filhos) -->
-          @if (menuOpen()) {
-            <div
-              class="card-elevated"
-              style="margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.65rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                @if (authService.currentUser(); as gUser) {
-                  <div style="font-size: 0.8rem;">
-                    <div style="font-weight: 800;">{{ gUser.name }}</div>
-                    <div style="color: var(--text-secondary); font-size: 0.74rem;">{{ gUser.email }}</div>
-                  </div>
-                }
+            <nav aria-label="Navegação principal" class="pwa-desktop-nav">
+              @for (item of primaryNav; track item.id) {
                 <button
                   type="button"
-                  class="btn"
-                  style="min-height: 34px; padding: 0.3rem 0.7rem; font-size: 0.76rem;"
-                  (click)="switchGoogleAccount()">
-                  <span aria-hidden="true">🚪</span>
-                  <span>Sair da Conta</span>
+                  class="nav-link"
+                  [class.active]="activeSection() === item.id"
+                  (click)="selectSection(item.id)">
+                  <span>{{ item.label }}</span>
                 </button>
-              </div>
+              }
+            </nav>
 
-              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem;">
-                @for (tab of tabs; track tab.id) {
-                  <button
-                    type="button"
-                    class="btn"
-                    style="justify-content: flex-start; min-height: 38px; padding: 0.4rem 0.65rem; font-size: 0.8rem;"
-                    [class.btn-sleep]="activeTab() === tab.id"
-                    (click)="selectTab(tab.id)">
-                    <span aria-hidden="true">{{ tab.icon }}</span>
-                    <span>{{ tab.label }}</span>
-                  </button>
+            <div class="pwa-header-actions">
+              @if (babyStore.hasBabies()) {
+                <button
+                  type="button"
+                  class="baby-switcher-btn"
+                  (click)="toggleProfilePanel()"
+                  [attr.aria-expanded]="profileOpen()"
+                  aria-label="Selecionar criança ou gerenciar conta">
+                  <span class="baby-switcher-meta">
+                    <span class="baby-switcher-name">{{ babyStore.activeBaby().name }}</span>
+                    <span class="baby-switcher-age">{{ babyStore.activeBaby() | babyAge }}</span>
+                  </span>
+                  <app-icon name="chevron-down" [size]="15" />
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-icon alert-bell-btn"
+                  (click)="toggleAlertsPanel()"
+                  [attr.aria-expanded]="alertsOpen()"
+                  aria-label="Histórico de alertas"
+                  title="Histórico de alertas">
+                  <app-icon name="bell" [size]="18" />
+                  @if (popupAlert.activeBabyAlerts().length > 0) {
+                    <span class="alert-count-dot" aria-hidden="true"></span>
+                  }
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-ghost"
+                  (click)="switchGoogleAccount()">
+                  <app-icon name="logout" [size]="16" />
+                  <span>Sair</span>
+                </button>
+              }
+
+              <app-night-mode-toggle />
+            </div>
+          </div>
+
+          @if (alertsOpen() && babyStore.hasBabies()) {
+            <div class="header-panel-wrap">
+              <div class="header-panel">
+                <div class="row-between" style="margin-bottom: 0.75rem;">
+                  <div class="row">
+                    <app-icon name="bell" [size]="16" />
+                    <span class="text-sm" style="font-weight: 700;">
+                      Alertas recentes · {{ babyStore.activeBaby().name }} ({{ popupAlert.activeBabyAlerts().length }})
+                    </span>
+                  </div>
+                  <div class="row">
+                    @if (popupAlert.activeBabyAlerts().length > 0) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-ghost"
+                        (click)="popupAlert.clearHistoryForBaby(babyStore.selectedBabyId())">
+                        Limpar
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="btn btn-icon"
+                      (click)="alertsOpen.set(false)"
+                      aria-label="Fechar alertas">
+                      <app-icon name="x" [size]="16" />
+                    </button>
+                  </div>
+                </div>
+
+                @if (popupAlert.activeBabyAlerts().length === 0) {
+                  <p class="text-sm text-secondary" style="padding: 0.5rem 0;">
+                    Nenhum alerta registrado para {{ babyStore.activeBaby().name }}.
+                  </p>
+                } @else {
+                  <div>
+                    @for (item of popupAlert.activeBabyAlerts(); track item.id) {
+                      <div class="alert-history-item">
+                        <app-icon
+                          [name]="getAlertIconName(item.type)"
+                          [size]="16"
+                          [style.color]="getAlertColor(item.type)"
+                          style="margin-top: 2px;" />
+                        <div style="min-width: 0; flex: 1;">
+                          <div class="row-between">
+                            <span class="text-sm" style="font-weight: 600;">{{ item.title }}</span>
+                            <span class="text-sm text-muted tabular">{{ item.createdAt | date:'dd/MM HH:mm' }}</span>
+                          </div>
+                          <p class="text-sm text-secondary" style="margin-top: 0.15rem;">{{ item.message }}</p>
+                        </div>
+                      </div>
+                    }
+                  </div>
                 }
               </div>
             </div>
           }
-        }
-      </header>
 
-      <!-- Área Principal de Conteúdo do App PWA -->
-      <main class="pwa-content">
+          @if (profileOpen()) {
+            <div class="header-panel-wrap">
+              <div class="header-panel stack-sm">
+                <div class="row-between">
+                  @if (authService.currentUser(); as gUser) {
+                    <div>
+                      <div class="text-sm" style="font-weight: 700;">{{ gUser.name }}</div>
+                      <div class="text-sm text-muted">{{ gUser.email }}</div>
+                    </div>
+                  }
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="switchGoogleAccount()">
+                    <app-icon name="logout" [size]="15" />
+                    <span>Sair</span>
+                  </button>
+                </div>
+
+                <hr class="divider" style="margin: 0.4rem 0;" />
+
+                <div class="baby-menu-list">
+                  @for (b of babyStore.babies(); track b.id) {
+                    <button
+                      type="button"
+                      class="baby-menu-item"
+                      [class.active]="babyStore.selectedBabyId() === b.id"
+                      (click)="onBabyChange(b.id)">
+                      <span>{{ b.name }}</span>
+                      <span class="text-sm text-muted">{{ b | babyAge }}</span>
+                    </button>
+                  }
+                </div>
+
+                <div class="row" style="margin-top: 0.35rem;">
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    (click)="selectSection('children')">
+                    <app-icon name="users" [size]="15" />
+                    <span>Gerenciar crianças e compartilhamento</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-ghost"
+                    (click)="selectSection('routine')">
+                    <app-icon name="clock" [size]="15" />
+                    <span>Abrir rotina detalhada</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </header>
+      }
+
+      <main class="pwa-content" [class.auth-view]="!authService.isAuthenticated()">
         @if (!authService.isAuthenticated()) {
           <app-google-login (loggedIn)="onUserAuthenticated()" />
         } @else {
-          @if (!babyStore.hasBabies() && activeTab() !== 'children') {
-            <app-children-manager (childSelected)="activeTab.set('dashboard')" />
+          @if (!babyStore.hasBabies() && activeSection() !== 'children') {
+            <app-children-manager (childSelected)="selectSection('dashboard')" />
           } @else {
-            @switch (activeTab()) {
+            @switch (activeSection()) {
               @case ('dashboard') {
-                <app-dashboard />
+                <app-dashboard (openRoutine)="openQuickTarget($event)" />
+              }
+              @case ('routine') {
+                <div class="stack">
+                  <div class="subnav-strip">
+                    <div class="segmented-bar" role="tablist" aria-label="Registros de rotina">
+                      <button
+                        type="button"
+                        role="tab"
+                        class="segmented-btn"
+                        [attr.aria-selected]="routineSubTab() === 'sleep'"
+                        [class.active]="routineSubTab() === 'sleep'"
+                        (click)="selectRoutineSubTab('sleep')">
+                        <app-icon name="moon" [size]="15" />
+                        <span>Sono</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        class="segmented-btn"
+                        [attr.aria-selected]="routineSubTab() === 'feeding'"
+                        [class.active]="routineSubTab() === 'feeding'"
+                        (click)="selectRoutineSubTab('feeding')">
+                        <app-icon name="droplet" [size]="15" />
+                        <span>Alimentação</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        class="segmented-btn"
+                        [attr.aria-selected]="routineSubTab() === 'diapers'"
+                        [class.active]="routineSubTab() === 'diapers'"
+                        (click)="selectRoutineSubTab('diapers')">
+                        <app-icon name="diaper" [size]="15" />
+                        <span>Fraldas</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  @switch (routineSubTab()) {
+                    @case ('sleep') { <app-sleep-tracker /> }
+                    @case ('feeding') { <app-feeding-tracker /> }
+                    @case ('diapers') { <app-diapers-tracker /> }
+                  }
+                </div>
+              }
+              @case ('health') {
+                <app-health-medications />
+              }
+              @case ('development') {
+                <div class="stack">
+                  <div class="subnav-strip">
+                    <div class="segmented-bar" role="tablist" aria-label="Crescimento e desenvolvimento">
+                      <button
+                        type="button"
+                        role="tab"
+                        class="segmented-btn"
+                        [attr.aria-selected]="developmentSubTab() === 'growth'"
+                        [class.active]="developmentSubTab() === 'growth'"
+                        (click)="selectDevelopmentSubTab('growth')">
+                        <app-icon name="ruler" [size]="15" />
+                        <span>Medidas e curvas OMS</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        class="segmented-btn"
+                        [attr.aria-selected]="developmentSubTab() === 'milestones'"
+                        [class.active]="developmentSubTab() === 'milestones'"
+                        (click)="selectDevelopmentSubTab('milestones')">
+                        <app-icon name="trophy" [size]="15" />
+                        <span>Marcos e M-CHAT</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  @switch (developmentSubTab()) {
+                    @case ('growth') { <app-growth-tracker /> }
+                    @case ('milestones') { <app-milestones /> }
+                  }
+                </div>
               }
               @case ('caderneta') {
                 <app-caderneta-hub />
               }
               @case ('children') {
-                <app-children-manager (childSelected)="activeTab.set('dashboard')" />
-              }
-              @case ('sleep') {
-                <app-sleep-tracker />
-              }
-              @case ('feeding') {
-                <app-feeding-tracker />
-              }
-              @case ('diapers') {
-                <app-diapers-tracker />
-              }
-              @case ('health') {
-                <app-health-medications />
-              }
-              @case ('milestones') {
-                <app-milestones />
-              }
-              @case ('growth') {
-                <app-growth-tracker />
+                <app-children-manager (childSelected)="selectSection('dashboard')" />
               }
             }
           }
         }
       </main>
 
-      <!-- Rodapé Fixo com Botões de Registro Rápido Somente com Ícone -->
       @if (authService.isAuthenticated() && babyStore.hasBabies()) {
-        <app-quick-action-bar (navigateTab)="selectTab($event)" />
+        <app-quick-action-bar
+          [activeSection]="activeSection()"
+          (navigateTab)="openQuickTarget($event)" />
       }
     </div>
   `
@@ -292,21 +435,23 @@ export class AppComponent implements OnInit {
   readonly popupAlert = inject(PopupAlertService);
   readonly loadingOverlay = inject(LoadingOverlayService);
 
-  readonly activeTab = signal<string>('dashboard');
-  readonly menuOpen = signal<boolean>(false);
+  readonly activeSection = signal<PrimarySection>('dashboard');
+  readonly routineSubTab = signal<RoutineSubTab>('sleep');
+  readonly developmentSubTab = signal<DevelopmentSubTab>('growth');
+  readonly profileOpen = signal<boolean>(false);
   readonly alertsOpen = signal<boolean>(false);
 
-  readonly tabs = [
-    { id: 'dashboard', label: 'Rotina', icon: '📊' },
-    { id: 'sleep', label: 'Sono', icon: '💤' },
-    { id: 'feeding', label: 'Alimentação', icon: '🤱' },
-    { id: 'diapers', label: 'Fraldas', icon: '🧷' },
-    { id: 'caderneta', label: 'Caderneta', icon: '📘' },
-    { id: 'health', label: 'Saúde e Vacinas', icon: '💊' },
-    { id: 'milestones', label: 'Desenvolvimento', icon: '🏆' },
-    { id: 'growth', label: 'Crescimento', icon: '📈' },
-    { id: 'children', label: 'Crianças', icon: '👶' }
+  readonly primaryNav: { id: PrimarySection; label: string }[] = [
+    { id: 'dashboard', label: 'Hoje' },
+    { id: 'routine', label: 'Rotina' },
+    { id: 'health', label: 'Saúde' },
+    { id: 'development', label: 'Crescimento' },
+    { id: 'caderneta', label: 'Caderneta' }
   ];
+
+  readonly currentTitle = computed(() =>
+    this.primaryNav.find(n => n.id === this.activeSection())?.label ?? 'Caderneta do Bebê'
+  );
 
   async ngOnInit(): Promise<void> {
     if (this.authService.isAuthenticated()) {
@@ -319,46 +464,89 @@ export class AppComponent implements OnInit {
     }
   }
 
-  async selectTab(tabId: string): Promise<void> {
-    const isCurrent = this.activeTab() === tabId;
-    this.activeTab.set(tabId);
-    this.menuOpen.set(false);
+  async selectSection(section: PrimarySection): Promise<void> {
+    const isSame = this.activeSection() === section;
+    this.activeSection.set(section);
+    this.profileOpen.set(false);
     this.alertsOpen.set(false);
 
-    if (isCurrent && this.authService.isAuthenticated()) {
-      await this.refreshTabContent(tabId);
+    if (isSame && this.authService.isAuthenticated()) {
+      await this.refreshCurrentView();
     }
   }
 
-  private async refreshTabContent(tabId: string): Promise<void> {
-    const babyId = this.babyStore.selectedBabyId();
-    switch (tabId) {
+  selectRoutineSubTab(sub: RoutineSubTab): void {
+    this.routineSubTab.set(sub);
+  }
+
+  selectDevelopmentSubTab(sub: DevelopmentSubTab): void {
+    this.developmentSubTab.set(sub);
+  }
+
+  openQuickTarget(target: QuickNavTarget): void {
+    this.profileOpen.set(false);
+    this.alertsOpen.set(false);
+    switch (target) {
       case 'dashboard':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshDashboard(babyId), 'Carregando rotina diária do bebê...');
-        break;
-      case 'caderneta':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshCaderneta(babyId), 'Carregando dados da Caderneta da Criança...');
+        this.activeSection.set('dashboard');
         break;
       case 'sleep':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshSleep(babyId), 'Carregando dados de sono do bebê...');
-        break;
       case 'feeding':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshFeeding(babyId), 'Carregando registros de alimentação e alérgenos...');
-        break;
       case 'diapers':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshDiapers(babyId), 'Carregando registros de fraldas e hidratação...');
+        this.routineSubTab.set(target);
+        this.activeSection.set('routine');
         break;
       case 'health':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshHealth(babyId), 'Carregando carteira de vacinas e saúde...');
-        break;
-      case 'milestones':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshMilestones(babyId), 'Carregando marcos do desenvolvimento...');
+        this.activeSection.set('health');
         break;
       case 'growth':
-        if (babyId) await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshGrowth(babyId), 'Carregando curvas e medidas de crescimento...');
+      case 'milestones':
+        this.developmentSubTab.set(target);
+        this.activeSection.set('development');
         break;
-      case 'children':
-        await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshChildren(), 'Carregando cadastro das crianças...');
+      case 'caderneta':
+        this.activeSection.set('caderneta');
+        break;
+    }
+  }
+
+  private async refreshCurrentView(): Promise<void> {
+    const babyId = this.babyStore.selectedBabyId();
+    const section = this.activeSection();
+    if (section === 'children') {
+      await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshChildren(), 'Atualizando cadastro das crianças...');
+      return;
+    }
+    if (!babyId) return;
+
+    switch (section) {
+      case 'dashboard':
+        await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshDashboard(babyId), 'Atualizando rotina diária...');
+        break;
+      case 'routine': {
+        const sub = this.routineSubTab();
+        if (sub === 'sleep') {
+          await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshSleep(babyId), 'Atualizando registros de sono...');
+        } else if (sub === 'feeding') {
+          await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshFeeding(babyId), 'Atualizando alimentação e alérgenos...');
+        } else {
+          await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshDiapers(babyId), 'Atualizando registros de fraldas...');
+        }
+        break;
+      }
+      case 'health':
+        await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshHealth(babyId), 'Atualizando vacinas e medicações...');
+        break;
+      case 'development': {
+        if (this.developmentSubTab() === 'growth') {
+          await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshGrowth(babyId), 'Atualizando curvas de crescimento...');
+        } else {
+          await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshMilestones(babyId), 'Atualizando marcos do desenvolvimento...');
+        }
+        break;
+      }
+      case 'caderneta':
+        await this.loadingOverlay.runWithLoading(() => this.routineStore.refreshCaderneta(babyId), 'Atualizando Caderneta da Criança...');
         break;
     }
   }
@@ -366,42 +554,30 @@ export class AppComponent implements OnInit {
   toggleAlertsPanel(): void {
     const next = !this.alertsOpen();
     this.alertsOpen.set(next);
-    if (next) {
-      this.menuOpen.set(false);
-    }
+    if (next) this.profileOpen.set(false);
   }
 
-  toggleMenuPanel(): void {
-    const next = !this.menuOpen();
-    this.menuOpen.set(next);
-    if (next) {
-      this.alertsOpen.set(false);
-    }
+  toggleProfilePanel(): void {
+    const next = !this.profileOpen();
+    this.profileOpen.set(next);
+    if (next) this.alertsOpen.set(false);
   }
 
-  getAlertIcon(type: PopupAlertType): string {
+  getAlertIconName(type: PopupAlertType): AppIconName {
     switch (type) {
-      case 'success':
-        return '✅';
-      case 'error':
-        return '🚨';
-      case 'warning':
-        return '⚠️';
-      case 'info':
-        return 'ℹ️';
+      case 'success': return 'check-circle';
+      case 'error': return 'alert-circle';
+      case 'warning': return 'alert-triangle';
+      case 'info': return 'info';
     }
   }
 
   getAlertColor(type: PopupAlertType): string {
     switch (type) {
-      case 'success':
-        return 'var(--cat-diaper)';
-      case 'error':
-        return 'var(--cat-health)';
-      case 'warning':
-        return 'var(--cat-milestone)';
-      case 'info':
-        return 'var(--cat-sleep)';
+      case 'success': return 'var(--semantic-ok)';
+      case 'error': return 'var(--semantic-critical)';
+      case 'warning': return 'var(--semantic-warning)';
+      case 'info': return 'var(--accent-primary)';
     }
   }
 
@@ -409,10 +585,11 @@ export class AppComponent implements OnInit {
     await this.loadingOverlay.runWithLoading(async () => {
       await this.routineStore.initialize();
     }, 'Carregando dados da rotina...');
-    this.activeTab.set(this.babyStore.hasBabies() ? 'dashboard' : 'children');
+    this.activeSection.set(this.babyStore.hasBabies() ? 'dashboard' : 'children');
   }
 
   async onBabyChange(babyId: string): Promise<void> {
+    this.profileOpen.set(false);
     await this.loadingOverlay.runWithLoading(async () => {
       this.babyStore.selectBaby(babyId);
       await this.routineStore.refreshAllForBaby(babyId, true);
@@ -420,7 +597,7 @@ export class AppComponent implements OnInit {
   }
 
   switchGoogleAccount(): void {
-    this.menuOpen.set(false);
+    this.profileOpen.set(false);
     this.alertsOpen.set(false);
     this.authService.signOut();
   }
