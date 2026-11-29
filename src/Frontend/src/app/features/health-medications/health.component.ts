@@ -1,10 +1,12 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, model } from '@angular/core';
 import { DoseCalculatorComponent } from './components/dose-calculator/dose-calculator.component';
 import { IntervalCountdownComponent } from './components/interval-countdown/interval-countdown.component';
 import { VaccineCardComponent } from './components/vaccine-card/vaccine-card.component';
 import { BabyStore } from '../../core/state/baby.store';
 import { RoutineStore } from '../../core/state/routine.store';
 import { LoadingOverlayService } from '../../core/services/loading-overlay.service';
+
+export type HealthView = 'VACCINES' | 'MEDICATIONS';
 
 @Component({
   selector: 'app-health-medications',
@@ -53,7 +55,7 @@ export class HealthComponent implements OnInit {
   private readonly routineStore = inject(RoutineStore);
   private readonly loadingOverlay = inject(LoadingOverlayService);
 
-  readonly activeView = signal<'VACCINES' | 'MEDICATIONS'>('VACCINES');
+  readonly activeView = model<HealthView>('VACCINES');
 
   async ngOnInit(): Promise<void> {
     const babyId = this.babyStore.selectedBabyId();

@@ -1,18 +1,26 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  DestroyRef,
+  ElementRef,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
+import { BabyStore } from '../../../core/state/baby.store';
 import { RoutineStore } from '../../../core/state/routine.store';
 import { IconComponent } from '../icon/icon.component';
+import {
+  QuickNavTarget,
+  SmartQuickAction,
+  buildSmartQuickActions
+} from './quick-actions-by-age';
 
-export type QuickNavTarget =
-  | 'dashboard'
-  | 'routine'
-  | 'sleep'
-  | 'feeding'
-  | 'solids'
-  | 'diapers'
-  | 'health'
-  | 'growth'
-  | 'milestones'
-  | 'caderneta';
+export type { QuickNavTarget } from './quick-actions-by-age';
 
 @Component({
   selector: 'app-quick-action-bar',
@@ -21,16 +29,43 @@ export type QuickNavTarget =
   styles: [`
     .sheet-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 0.75rem;
       margin-bottom: var(--space-4);
     }
 
+    .sheet-heading-group {
+      min-inline-size: 0;
+      flex: 1 1 auto;
+    }
+
     .sheet-title {
       font-size: var(--text-heading);
       font-weight: 700;
+      line-height: 1.25;
       color: var(--text-primary);
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
+
+    .sheet-stage-caption {
+      margin-top: 0.2rem;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      text-wrap: pretty;
+      overflow-wrap: break-word;
+    }
+
+    .sheet-close-btn {
+      flex-shrink: 0;
+    }
+
+    @media (pointer: coarse) {
+      .sheet-close-btn {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
     }
 
     .sheet-grid {
@@ -43,9 +78,10 @@ export type QuickNavTarget =
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.85rem;
+      gap: 0.75rem;
       width: 100%;
-      padding: 0.85rem 1rem;
+      min-block-size: 56px;
+      padding: 0.8rem 0.95rem;
       border-radius: var(--radius-md);
       border: 1px solid var(--topic-border, var(--border-hairline));
       background: var(--topic-bg, var(--bg-surface));
@@ -68,7 +104,13 @@ export type QuickNavTarget =
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      min-width: 0;
+      min-inline-size: 0;
+      flex: 1 1 auto;
+    }
+
+    .sheet-action-copy {
+      min-inline-size: 0;
+      flex: 1 1 auto;
     }
 
     .sheet-action-icon {
@@ -85,23 +127,41 @@ export type QuickNavTarget =
     }
 
     .sheet-action-title {
+      display: block;
       font-size: var(--text-body);
       font-weight: 600;
+      line-height: 1.3;
       color: var(--text-primary);
+      overflow-wrap: break-word;
     }
 
     .sheet-action-sub {
+      display: block;
+      margin-top: 0.1rem;
       font-size: var(--text-sm);
+      line-height: 1.35;
       color: var(--text-secondary);
+      text-wrap: pretty;
+      overflow-wrap: break-word;
     }
 
-    .sheet-secondary-links {
-      margin-top: var(--space-4);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--border-hairline);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
+    .sheet-action-trail {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-shrink: 0;
+      color: var(--topic-accent, var(--text-secondary));
+    }
+
+    .sheet-instant-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border: 1px solid var(--topic-border, var(--border-hairline));
+      color: var(--topic-accent, var(--accent-primary));
+      white-space: nowrap;
     }
   `],
   template: `
@@ -177,10 +237,21 @@ export type QuickNavTarget =
       aria-labelledby="quick-sheet-title"
       (close)="isOpen.set(false)">
       <div class="sheet-header">
-        <h2 id="quick-sheet-title" class="sheet-title">Registro rápido</h2>
+        <div class="sheet-heading-group">
+          <h1 id="quick-sheet-title" class="sheet-title">Registro rápido</h1>
+          <p class="sheet-stage-caption">
+            @if (babyStore.activeBaby().name) {
+              <span>{{ babyStore.activeBaby().name }} · </span>
+            }
+            <span>{{ quickPlan().stageLabel }}</span>
+            @if (quickPlan().usedCorrectedAge) {
+              <span> (idade corrigida)</span>
+            }
+          </p>
+        </div>
         <button
           type="button"
-          class="btn btn-icon"
+          class="btn btn-icon sheet-close-btn"
           (click)="closeQuickSheet()"
           aria-label="Fechar folha de registro rápido">
           <app-icon name="x" [size]="18" />
@@ -188,101 +259,94 @@ export type QuickNavTarget =
       </div>
 
       <div class="sheet-grid">
-        <button type="button" class="sheet-action" data-topic="feeding" (click)="quickBreast1Tap()">
-          <span class="sheet-action-lead">
-            <span class="sheet-action-icon"><app-icon name="droplet" [size]="19" /></span>
-            <span>
-              <span class="sheet-action-title" style="display: block;">Mamada em livre demanda</span>
-              <span class="sheet-action-sub" style="display: block;">
-                Registrar 15 min · Próxima mama: {{ store.lastBreastSide() === 'Left' ? 'Direita' : 'Esquerda' }}
+        @for (item of quickPlan().items; track item.id) {
+          <button
+            type="button"
+            class="sheet-action"
+            [attr.data-topic]="item.topic"
+            (click)="executeAction(item)">
+            <span class="sheet-action-lead">
+              <span class="sheet-action-icon">
+                <app-icon [name]="item.icon" [size]="19" />
+              </span>
+              <span class="sheet-action-copy">
+                <span class="sheet-action-title">{{ item.title }}</span>
+                <span class="sheet-action-sub">{{ item.subtitle }}</span>
               </span>
             </span>
-          </span>
-          <app-icon name="chevron-right" [size]="16" />
-        </button>
-
-        <button type="button" class="sheet-action" data-topic="feeding" (click)="openDetailed('solids')">
-          <span class="sheet-action-lead">
-            <span class="sheet-action-icon"><app-icon name="utensils" [size]="19" /></span>
-            <span>
-              <span class="sheet-action-title" style="display: block;">Registrar refeição sólida</span>
-              <span class="sheet-action-sub" style="display: block;">
-                Montar prato com os 4 grupos alimentares
-              </span>
+            <span class="sheet-action-trail">
+              @if (item.kind === 'instant') {
+                <span class="sheet-instant-tag">1 toque</span>
+              } @else {
+                <app-icon name="chevron-right" [size]="16" />
+              }
             </span>
-          </span>
-          <app-icon name="chevron-right" [size]="16" />
-        </button>
-
-        <button type="button" class="sheet-action" data-topic="sleep" (click)="quickNap1Tap()">
-          <span class="sheet-action-lead">
-            <span class="sheet-action-icon"><app-icon name="moon" [size]="19" /></span>
-            <span>
-              <span class="sheet-action-title" style="display: block;">Soneca no berço</span>
-              <span class="sheet-action-sub" style="display: block;">Registrar 60 min · Posição segura</span>
-            </span>
-          </span>
-          <app-icon name="chevron-right" [size]="16" />
-        </button>
-
-        <button type="button" class="sheet-action" data-topic="diaper" (click)="quickDiaper1Tap()">
-          <span class="sheet-action-lead">
-            <span class="sheet-action-icon"><app-icon name="diaper" [size]="19" /></span>
-            <span>
-              <span class="sheet-action-title" style="display: block;">Troca de fralda habitual</span>
-              <span class="sheet-action-sub" style="display: block;">Registrar código U2 · Urina volume médio</span>
-            </span>
-          </span>
-          <app-icon name="chevron-right" [size]="16" />
-        </button>
-      </div>
-
-      <div class="sheet-secondary-links">
-        <button type="button" class="btn btn-sm" (click)="openDetailed('feeding')">
-          <span class="cat-dot feeding" aria-hidden="true"></span>
-          <span>Amamentação e leite</span>
-        </button>
-        <button type="button" class="btn btn-sm" (click)="openDetailed('sleep')">
-          <span class="cat-dot sleep" aria-hidden="true"></span>
-          <span>Cronômetro de sono</span>
-        </button>
-        <button type="button" class="btn btn-sm" (click)="openDetailed('diapers')">
-          <span class="cat-dot diaper" aria-hidden="true"></span>
-          <span>Fralda detalhada</span>
-        </button>
-        <button type="button" class="btn btn-sm" (click)="openDetailed('health')">
-          <span class="cat-dot health" aria-hidden="true"></span>
-          <span>Dose segura</span>
-        </button>
+          </button>
+        }
       </div>
     </dialog>
   `
 })
 export class QuickActionBarComponent implements AfterViewInit {
   readonly store = inject(RoutineStore);
+  readonly babyStore = inject(BabyStore);
+  private readonly destroyRef = inject(DestroyRef);
+
   @Input() activeSection = 'dashboard';
   @Output() readonly navigateTab = new EventEmitter<QuickNavTarget>();
 
   @ViewChild('quickSheet') quickSheetRef?: ElementRef<HTMLDialogElement>;
   readonly isOpen = signal(false);
 
+  readonly quickPlan = computed(() => {
+    const activeAllergenTrialsCount = this.store
+      .allergenTrials()
+      .filter(item => item.trial.status === 'MonitoringActive').length;
+
+    return buildSmartQuickActions({
+      baby: this.babyStore.activeBaby(),
+      lastBreastSide: this.store.lastBreastSide(),
+      napCount: this.store.napCount(),
+      expectedNaps: this.store.expectedNaps(),
+      totalDiaperChanges: this.store.totalDiaperChanges(),
+      isLowHydrationAlert: this.store.isLowHydrationAlert(),
+      activeAllergenTrialsCount
+    });
+  });
+
   ngAfterViewInit(): void {
     const dialog = this.quickSheetRef?.nativeElement;
     if (!dialog || typeof HTMLDialogElement === 'undefined') return;
 
-    // Fallback obrigatório para navegadores sem suporte nativo a <dialog closedby="any"> (ex.: Safari)
+    // Fallback para navegadores sem suporte nativo a <dialog closedby="any"> (ex.: Safari):
+    // exige pointerdown e pointerup fora do retângulo do diálogo para evitar fechamento por seleção de texto.
     if (!('closedBy' in HTMLDialogElement.prototype)) {
-      dialog.addEventListener('click', (event: MouseEvent) => {
-        if (event.target !== dialog) return;
+      const isOutside = (event: PointerEvent): boolean => {
         const rect = dialog.getBoundingClientRect();
-        const inside =
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width;
-        if (!inside) {
+        return (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        );
+      };
+
+      let pressedOutside = false;
+      const onPointerDown = (event: PointerEvent): void => {
+        pressedOutside = isOutside(event);
+      };
+      const onPointerUp = (event: PointerEvent): void => {
+        if (pressedOutside && isOutside(event) && dialog.open) {
           dialog.close();
         }
+        pressedOutside = false;
+      };
+
+      dialog.addEventListener('pointerdown', onPointerDown);
+      dialog.addEventListener('pointerup', onPointerUp);
+      this.destroyRef.onDestroy(() => {
+        dialog.removeEventListener('pointerdown', onPointerDown);
+        dialog.removeEventListener('pointerup', onPointerUp);
       });
     }
   }
@@ -299,6 +363,26 @@ export class QuickActionBarComponent implements AfterViewInit {
     const dialog = this.quickSheetRef?.nativeElement;
     if (dialog?.open) {
       dialog.close();
+    }
+  }
+
+  executeAction(item: SmartQuickAction): void {
+    if (item.kind === 'instant') {
+      switch (item.instantAction) {
+        case 'quick-breast':
+          void this.quickBreast1Tap();
+          return;
+        case 'quick-nap':
+          void this.quickNap1Tap();
+          return;
+        case 'quick-diaper':
+          void this.quickDiaper1Tap();
+          return;
+      }
+    }
+
+    if (item.navTarget) {
+      this.openDetailed(item.navTarget);
     }
   }
 

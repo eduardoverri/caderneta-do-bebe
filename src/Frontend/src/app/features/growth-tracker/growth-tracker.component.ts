@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { BabyStore, GrowthLog } from '../../core/state/baby.store';
@@ -8,6 +8,8 @@ import { LoadingOverlayService } from '../../core/services/loading-overlay.servi
 import { BabyAgePipe } from '../../shared/pipes/baby-age.pipe';
 import { OfficialReferenceComponent } from '../../shared/components/official-reference/official-reference.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
+
+export type GrowthTab = 'HISTORY' | 'FORM' | 'CHARTS';
 
 @Component({
   selector: 'app-growth-tracker',
@@ -335,7 +337,7 @@ export class GrowthTrackerComponent implements OnInit {
   private readonly popupAlert = inject(PopupAlertService);
   private readonly loadingOverlay = inject(LoadingOverlayService);
 
-  readonly activeTab = signal<'HISTORY' | 'FORM' | 'CHARTS'>('HISTORY');
+  readonly activeTab = model<GrowthTab>('HISTORY');
   readonly editingGrowthId = signal<string | null>(null);
   readonly measuredAtDate = signal<string>(new Date().toISOString().slice(0, 10));
   readonly measuredPosition = signal<string>('Deitada (Comprimento)');

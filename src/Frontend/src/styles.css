@@ -1745,7 +1745,13 @@ dialog.sheet-dialog {
   }
 }
 
+dialog.sheet-dialog:modal {
+  overscroll-behavior: contain;
+}
+
 dialog.sheet-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: rgba(12, 11, 10, 0.52);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);

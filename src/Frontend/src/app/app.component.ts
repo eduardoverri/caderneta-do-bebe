@@ -21,9 +21,9 @@ import { CadernetaHubComponent } from './features/caderneta/caderneta-hub.compon
 import { SleepTrackerComponent } from './features/sleep-tracker/sleep-tracker.component';
 import { FeedingMode, FeedingTrackerComponent } from './features/feeding-tracker/feeding-tracker.component';
 import { DiapersTrackerComponent } from './features/diapers-tracker/diapers-tracker.component';
-import { HealthComponent } from './features/health-medications/health.component';
+import { HealthComponent, HealthView } from './features/health-medications/health.component';
 import { MilestonesComponent } from './features/milestones/milestones.component';
-import { GrowthTrackerComponent } from './features/growth-tracker/growth-tracker.component';
+import { GrowthTab, GrowthTrackerComponent } from './features/growth-tracker/growth-tracker.component';
 
 type PrimarySection = 'dashboard' | 'routine' | 'health' | 'development' | 'caderneta' | 'children';
 type RoutineSubTab = 'sleep' | 'feeding' | 'diapers';
@@ -375,7 +375,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
                 </div>
               }
               @case ('health') {
-                <app-health-medications />
+                <app-health-medications [(activeView)]="healthView" />
               }
               @case ('development') {
                 <div class="stack">
@@ -407,7 +407,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
                   </div>
 
                   @switch (developmentSubTab()) {
-                    @case ('growth') { <app-growth-tracker /> }
+                    @case ('growth') { <app-growth-tracker [(activeTab)]="growthTab" /> }
                     @case ('milestones') { <app-milestones /> }
                   }
                 </div>
@@ -443,6 +443,8 @@ export class AppComponent implements OnInit {
   readonly activeSection = signal<PrimarySection>('dashboard');
   readonly routineSubTab = signal<RoutineSubTab>('sleep');
   readonly feedingMode = signal<FeedingMode>('BREAST_MILK');
+  readonly healthView = signal<HealthView>('VACCINES');
+  readonly growthTab = signal<GrowthTab>('HISTORY');
   readonly developmentSubTab = signal<DevelopmentSubTab>('growth');
   readonly profileOpen = signal<boolean>(false);
   readonly alertsOpen = signal<boolean>(false);
@@ -514,12 +516,34 @@ export class AppComponent implements OnInit {
         this.routineSubTab.set('feeding');
         this.activeSection.set('routine');
         break;
+      case 'allergens':
+        this.feedingMode.set('ALLERGENS');
+        this.routineSubTab.set('feeding');
+        this.activeSection.set('routine');
+        break;
       case 'health':
         this.activeSection.set('health');
         break;
+      case 'vaccines':
+        this.healthView.set('VACCINES');
+        this.activeSection.set('health');
+        break;
+      case 'medications':
+        this.healthView.set('MEDICATIONS');
+        this.activeSection.set('health');
+        break;
       case 'growth':
+        this.growthTab.set('HISTORY');
+        this.developmentSubTab.set('growth');
+        this.activeSection.set('development');
+        break;
+      case 'growth-form':
+        this.growthTab.set('FORM');
+        this.developmentSubTab.set('growth');
+        this.activeSection.set('development');
+        break;
       case 'milestones':
-        this.developmentSubTab.set(target);
+        this.developmentSubTab.set('milestones');
         this.activeSection.set('development');
         break;
       case 'caderneta':
