@@ -93,19 +93,20 @@ import { NightModeToggleComponent } from '../../shared/components/night-mode-tog
     .login-illustration-frame {
       margin-top: var(--space-4);
       width: 100%;
-      max-width: 640px;
+      max-width: 580px;
       border-radius: var(--radius-xl);
       border: 1px solid var(--border-hairline);
       background: var(--bg-surface);
-      padding: 0.75rem;
+      padding: 0.65rem;
       box-shadow: var(--shadow-subtle);
     }
 
     .login-illustration {
       width: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      object-position: center 22%;
+      height: auto;
+      max-height: 380px;
+      object-fit: contain;
+      background: #F6CBE2;
       border-radius: var(--radius-md);
       display: block;
     }
@@ -114,6 +115,7 @@ import { NightModeToggleComponent } from '../../shared/components/night-mode-tog
       max-width: 720px;
       width: 100%;
       margin: 0 auto;
+      text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;

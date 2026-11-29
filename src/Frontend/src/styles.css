@@ -105,14 +105,14 @@
   --shadow-subtle: light-dark(0 1px 2px rgba(18, 33, 38, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35));
   --shadow-floating: light-dark(0 12px 32px rgba(18, 33, 38, 0.12), 0 16px 36px rgba(0, 0, 0, 0.65));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-  &:has(> head > meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
-  }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
 
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }
 
 @media (forced-colors: active) {
