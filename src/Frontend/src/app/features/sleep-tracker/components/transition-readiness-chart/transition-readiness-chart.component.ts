@@ -8,41 +8,39 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
   imports: [OfficialReferenceComponent],
   template: `
     @if (store.napTransition(); as tr) {
-      <div class="card" style="border-top: 4px solid var(--cat-milestone);">
-        <h3 class="section-title">
-          <span aria-hidden="true">📊</span>
-          <span>Transição de Sonecas e Ritmo Diário</span>
-        </h3>
-
-        <div class="card-elevated">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-            <div>
-              <div style="font-size: 0.74rem; color: var(--text-secondary); font-weight: 700;">ESTÁGIO ATUAL DE TRANSIÇÃO</div>
-              <div style="font-size: 1.05rem; font-weight: 800; margin-top: 0.15rem;">{{ tr.targetTransition }}</div>
-            </div>
-            <span class="badge" [class]="tr.isTransitionRecommended ? 'badge-milestone' : 'badge-sleep'">
-              <span aria-hidden="true">{{ tr.isTransitionRecommended ? '🔔' : '🛡️' }}</span>
-              <span>{{ tr.daysWithResistanceLast10Days }}/{{ tr.requiredConsecutiveDaysThreshold }} dias com resistência</span>
-            </span>
+      <section class="surface">
+        <div class="section-header" style="margin-bottom: var(--space-3);">
+          <div>
+            <h2 class="section-title">Transição de sonecas</h2>
+            <p class="section-subtitle">Prontidão baseada na resistência dos últimos 10 dias</p>
           </div>
-          <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
-            {{ tr.clinicalRecommendation }}
-          </p>
+          <span
+            class="status-pill tabular"
+            [class.warning]="tr.isTransitionRecommended"
+            [class.ok]="!tr.isTransitionRecommended">
+            {{ tr.daysWithResistanceLast10Days }}/{{ tr.requiredConsecutiveDaysThreshold }} dias com resistência
+          </span>
+        </div>
+
+        <div class="surface-subtle stack-sm">
+          <div class="text-sm text-secondary">Estágio atual</div>
+          <div class="text-heading">{{ tr.targetTransition }}</div>
+          <p class="text-body text-secondary prose">{{ tr.clinicalRecommendation }}</p>
         </div>
 
         <details class="info-disclosure">
-          <summary>💡 Orientações sobre Ritmo, Choro e Idade Corrigida (pág. 16 a 19, 41 e 42)</summary>
-          <div class="info-disclosure-body">
+          <summary>Orientações sobre ritmo, choro e idade corrigida (p. 16 a 19, 41 e 42)</summary>
+          <div class="info-disclosure-body prose">
             <ul>
-              <li><strong>Recém-nascido (pág. 16, 17 e 24):</strong> Mama de 8 a 12 vezes ao dia em livre demanda, sem horários fixos.</li>
-              <li><strong>2 a 4 meses (pág. 41):</strong> Criar gradualmente rotina de mamadas, banho e brincar no tempo acordada.</li>
-              <li><strong>6 a 9 meses (pág. 42):</strong> Rotina diária mais estruturada de dormir, comer e brincar junto à família.</li>
-              <li><strong>Choro e Colo (pág. 16 e 38):</strong> Bebês não ficam viciados em colo; acolher dá segurança emocional.</li>
+              <li><strong>Recém-nascido (p. 16, 17 e 24):</strong> mama de 8 a 12 vezes ao dia em livre demanda, sem horários fixos.</li>
+              <li><strong>2 a 4 meses (p. 41):</strong> criar gradualmente rotina de mamadas, banho e brincar no tempo acordada.</li>
+              <li><strong>6 a 9 meses (p. 42):</strong> rotina diária mais estruturada de dormir, comer e brincar junto à família.</li>
+              <li><strong>Choro e colo (p. 16 e 38):</strong> bebês não ficam viciados em colo; acolher oferece segurança emocional.</li>
             </ul>
             <app-official-reference page="p. 16–19, 24, 38, 41 e 42" />
           </div>
         </details>
-      </div>
+      </section>
     }
   `
 })

@@ -12,20 +12,16 @@ import { OfficialReferenceComponent } from '../../shared/components/official-ref
   standalone: true,
   imports: [FormsModule, QuickCodePadComponent, StoolVisualPickerComponent, OfficialReferenceComponent],
   template: `
-    <div class="card" style="border-top: 4px solid var(--cat-diaper);">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem;">
+    <section class="surface">
+      <div class="section-header">
         <div>
-          <h3 class="section-title" style="margin-bottom: 0.1rem;">
-            <span aria-hidden="true">🧷</span>
-            <span>Registro Rápido de Fraldas e Fezes</span>
-          </h3>
-          <p style="font-size: 0.82rem; color: var(--text-secondary);">
-            Código: <strong class="mono-timer" style="font-size: 1rem;">{{ state }}{{ volume }}</strong>
-            • {{ store.hydrationStatusMessage() }}
+          <h2 class="section-title">Registro de fraldas e fezes</h2>
+          <p class="section-subtitle tabular">
+            Código selecionado: <strong>{{ state }}{{ volume }}</strong> · {{ store.hydrationStatusMessage() }}
           </p>
         </div>
-        <span class="badge badge-diaper">
-          {{ store.totalDiaperChanges() }} trocas hoje
+        <span class="text-sm text-secondary tabular" style="font-weight: 600;">
+          {{ store.totalDiaperChanges() }} troca(s) hoje
         </span>
       </div>
 
@@ -43,35 +39,34 @@ import { OfficialReferenceComponent } from '../../shared/components/official-ref
           (selectConsistency)="stoolConsistency = $event" />
       }
 
-      <div class="card-elevated" style="margin-bottom: 0.85rem; display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center;">
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.84rem; cursor: pointer;">
-          <input type="checkbox" [(ngModel)]="barrierCreamApplied" style="width: 17px; height: 17px;" />
-          <span>✅ Higiene com água / proteção contra assaduras (sem talco)</span>
+      <div class="surface-subtle row" style="gap: 1.5rem; margin-bottom: var(--space-4);">
+        <label class="check-option">
+          <input type="checkbox" [(ngModel)]="barrierCreamApplied" />
+          <span>Higiene com água e proteção contra assaduras (sem talco)</span>
         </label>
 
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.84rem; cursor: pointer;">
-          <input type="checkbox" [(ngModel)]="hasBlood" style="width: 17px; height: 17px;" />
-          <span>⚠️ Presença de sangue nas fezes (Sinal de Perigo)</span>
+        <label class="check-option">
+          <input type="checkbox" [(ngModel)]="hasBlood" />
+          <span>Presença de sangue nas fezes (sinal de perigo)</span>
         </label>
       </div>
 
-      <button type="button" class="btn btn-diaper" style="width: 100%; font-size: 0.95rem;" (click)="saveDiaper()">
-        <span aria-hidden="true">💾</span>
-        <span>SALVAR FRALDA ({{ state }}{{ volume }})</span>
+      <button type="button" class="btn btn-primary" style="width: 100%;" (click)="saveDiaper()">
+        <span>Salvar troca de fralda ({{ state }}{{ volume }})</span>
       </button>
 
       <details class="info-disclosure">
-        <summary>💡 Escala de Cores das Fezes e Sinais de Desidratação (pág. 18 a 23)</summary>
-        <div class="info-disclosure-body">
+        <summary>Escala de cores das fezes e sinais de desidratação (p. 18 a 23)</summary>
+        <div class="info-disclosure-body prose">
           <ul>
-            <li><strong>Troca de fraldas (pág. 18):</strong> Limpe preferencialmente com água morna e nunca utilize talco (risco de sufocação — pág. 61).</li>
-            <li><strong>Alerta de Atresia Biliar (pág. 18):</strong> Fezes esbranquiçadas, acinzentadas ou amareladas muito claras exigem avaliação médica de urgência.</li>
-            <li><strong>Sinais de desidratação (pág. 21):</strong> Olhos fundos, muita sede, choro sem lágrimas, boca seca e pouca urina. Oferecer Soro de Reidratação Oral (SRO).</li>
+            <li><strong>Troca de fraldas (p. 18):</strong> limpe preferencialmente com água morna e nunca utilize talco (risco de sufocação, p. 61).</li>
+            <li><strong>Alerta de atresia biliar (p. 18):</strong> fezes esbranquiçadas, acinzentadas ou amareladas muito claras exigem avaliação médica de urgência.</li>
+            <li><strong>Sinais de desidratação (p. 21):</strong> olhos fundos, muita sede, choro sem lágrimas, boca seca e pouca urina. Oferecer Soro de Reidratação Oral (SRO).</li>
           </ul>
           <app-official-reference page="p. 18 a 23" />
         </div>
       </details>
-    </div>
+    </section>
   `
 })
 export class DiapersTrackerComponent implements OnInit {
@@ -88,11 +83,13 @@ export class DiapersTrackerComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const babyId = this.babyStore.selectedBabyId();
-    if (babyId) {
+    if (babyId && this.store.events().length === 0) {
       await this.loadingOverlay.runWithLoading(
         () => this.store.refreshDiapers(babyId),
         'Carregando registros de fraldas e hidratação...'
       );
+    } else if (babyId) {
+      void this.store.refreshDiapers(babyId);
     }
   }
 

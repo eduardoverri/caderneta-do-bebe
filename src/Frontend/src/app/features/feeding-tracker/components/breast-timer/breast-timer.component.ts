@@ -8,103 +8,137 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
   selector: 'app-breast-timer',
   standalone: true,
   imports: [FormsModule, OfficialReferenceComponent],
+  styles: [`
+    .total-display {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-subtle);
+      text-align: center;
+      margin-bottom: var(--space-4);
+    }
+
+    .total-digits {
+      font-size: var(--text-display);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-top: 0.2rem;
+    }
+
+    .side-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+    }
+
+    .side-btn:hover {
+      background: var(--bg-surface-subtle);
+    }
+
+    .side-btn.recording {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+    }
+
+    .side-time {
+      font-size: var(--text-heading);
+      font-weight: 700;
+    }
+  `],
   template: `
     <div class="grid-2">
-      <!-- Card 1: Cronômetro de Amamentação no Peito -->
-      <div class="card" style="border-top: 4px solid var(--cat-feeding);">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
-          <h3 class="section-title" style="margin-bottom: 0;">
-            <span aria-hidden="true">🤱</span>
-            <span>Amamentação no Peito</span>
-          </h3>
-          <span class="badge badge-feeding">
-            Última mama: {{ store.lastBreastSide() === 'Left' ? 'Esquerda' : 'Direita' }}
-          </span>
-        </div>
-
-        <div style="text-align: center; margin: 0.85rem 0;">
-          <div style="font-size: 0.74rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase;">Tempo Total</div>
-          <div class="mono-timer" style="font-size: 2.5rem; font-weight: 800; color: var(--cat-feeding);">
-            {{ totalDurationFormatted() }}
+      <section class="surface">
+        <div class="section-header" style="margin-bottom: var(--space-3);">
+          <div>
+            <h2 class="section-title">Amamentação no peito</h2>
+            <p class="section-subtitle">
+              Última mama: <strong>{{ store.lastBreastSide() === 'Left' ? 'Esquerda' : 'Direita' }}</strong>
+            </p>
           </div>
         </div>
 
-        <div class="grid-2" style="margin-bottom: 0.85rem;">
+        <div class="total-display">
+          <div class="text-sm text-secondary">Tempo total</div>
+          <div class="total-digits tabular">{{ totalDurationFormatted() }}</div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: var(--space-4);">
           <button
             type="button"
-            class="btn"
-            [style.border-width]="activeSide() === 'Left' ? '3px' : '1px'"
-            [style.border-color]="activeSide() === 'Left' ? 'var(--cat-feeding)' : 'var(--border-strong)'"
-            style="flex-direction: column; padding: 1rem;"
+            class="side-btn"
+            [class.recording]="activeSide() === 'Left'"
             (click)="toggleSide('Left')">
-            <span style="font-size: 0.84rem; color: var(--text-secondary);">Mama Esquerda</span>
-            <span class="mono-timer" style="font-size: 1.55rem; font-weight: 800;">{{ leftDurationFormatted() }}</span>
-            <span style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem;">
-              {{ activeSide() === 'Left' ? '● Gravando...' : 'Toque para iniciar' }}
+            <span class="text-sm text-secondary">Mama esquerda</span>
+            <span class="side-time tabular">{{ leftDurationFormatted() }}</span>
+            <span class="text-sm text-muted">
+              {{ activeSide() === 'Left' ? 'Gravando' : 'Toque para iniciar' }}
             </span>
           </button>
 
           <button
             type="button"
-            class="btn"
-            [style.border-width]="activeSide() === 'Right' ? '3px' : '1px'"
-            [style.border-color]="activeSide() === 'Right' ? 'var(--cat-feeding)' : 'var(--border-strong)'"
-            style="flex-direction: column; padding: 1rem;"
+            class="side-btn"
+            [class.recording]="activeSide() === 'Right'"
             (click)="toggleSide('Right')">
-            <span style="font-size: 0.84rem; color: var(--text-secondary);">Mama Direita</span>
-            <span class="mono-timer" style="font-size: 1.55rem; font-weight: 800;">{{ rightDurationFormatted() }}</span>
-            <span style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.2rem;">
-              {{ activeSide() === 'Right' ? '● Gravando...' : 'Toque para iniciar' }}
+            <span class="text-sm text-secondary">Mama direita</span>
+            <span class="side-time tabular">{{ rightDurationFormatted() }}</span>
+            <span class="text-sm text-muted">
+              {{ activeSide() === 'Right' ? 'Gravando' : 'Toque para iniciar' }}
             </span>
           </button>
         </div>
 
-        <button
-          type="button"
-          class="btn btn-feeding"
-          style="width: 100%;"
-          (click)="saveFeedingSession()">
-          <span aria-hidden="true">💾</span>
-          <span>Salvar Mamada no Peito</span>
+        <button type="button" class="btn btn-primary" style="width: 100%;" (click)="saveFeedingSession()">
+          Salvar mamada no peito
         </button>
 
         <details class="info-disclosure">
-          <summary>💡 Pega da Mama e Livre Demanda (pág. 24 a 26)</summary>
-          <div class="info-disclosure-body">
+          <summary>Pega da mama e livre demanda (p. 24 a 26)</summary>
+          <div class="info-disclosure-body prose">
             <ul>
-              <li><strong>Livre demanda:</strong> Exclusivo até 6 meses (sem água, chás ou outros leites) e mantido até 2 anos ou mais.</li>
-              <li><strong>Boa pega:</strong> Barriga com barriga, boca bem aberta, lábios virados para fora, queixo tocando a mama e nariz livre.</li>
-              <li><strong>Leite posterior:</strong> O leite do fim da mamada é rico em gordura, sacia e faz ganhar peso.</li>
+              <li><strong>Livre demanda:</strong> exclusivo até 6 meses (sem água, chás ou outros leites) e mantido até 2 anos ou mais.</li>
+              <li><strong>Boa pega:</strong> barriga com barriga, boca bem aberta, lábios virados para fora, queixo tocando a mama e nariz livre.</li>
+              <li><strong>Leite posterior:</strong> o leite do fim da mamada é rico em gordura, sacia e favorece o ganho de peso.</li>
             </ul>
             <app-official-reference page="p. 24 a 26" />
           </div>
         </details>
-      </div>
+      </section>
 
-      <!-- Card 2: Leite Materno Extraído ou Fórmula (mL) -->
-      <div class="card" style="border-top: 4px solid var(--cat-sleep);">
-        <h3 class="section-title">
-          <span aria-hidden="true">🥛</span>
-          <span>Leite Extraído ou Fórmula (mL)</span>
-        </h3>
-
-        <div class="grid-2" style="margin-bottom: 0.75rem;">
+      <section class="surface">
+        <div class="section-header" style="margin-bottom: var(--space-3);">
           <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Tipo de Oferta</label>
+            <h2 class="section-title">Leite extraído ou fórmula</h2>
+            <p class="section-subtitle">Registre o volume ingerido em mililitros</p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: var(--space-3);">
+          <div class="field">
+            <label class="field-label">Tipo de oferta</label>
             <select
               class="input-field"
               [ngModel]="bottleType()"
               (ngModelChange)="bottleType.set($event)">
-              <option value="ExpressedMilk">Leite Materno Extraído (copinho/colher)</option>
-              <option value="Formula">Leite Artificial / Fórmula (LA)</option>
+              <option value="ExpressedMilk">Leite materno extraído (copinho/colher)</option>
+              <option value="Formula">Leite artificial / fórmula</option>
             </select>
           </div>
 
-          <div>
-            <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Volume (mL)</label>
+          <div class="field">
+            <label class="field-label">Volume (mL)</label>
             <input
               type="number"
-              class="input-field"
+              class="input-field tabular"
               min="5"
               max="500"
               step="5"
@@ -113,40 +147,34 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
           </div>
         </div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.85rem;">
+        <div class="choice-grid" style="margin-bottom: var(--space-4);">
           @for (vol of presetVolumes; track vol) {
             <button
               type="button"
-              class="btn"
-              style="padding: 0.25rem 0.55rem; min-height: 32px; font-size: 0.76rem;"
-              [class.btn-sleep]="bottleVolumeMl() === vol"
+              class="choice-btn tabular"
+              [class.selected]="bottleVolumeMl() === vol"
               (click)="bottleVolumeMl.set(vol)">
               {{ vol }} mL
             </button>
           }
         </div>
 
-        <button
-          type="button"
-          class="btn btn-sleep"
-          style="width: 100%;"
-          (click)="saveBottleFeeding()">
-          <span aria-hidden="true">🥛</span>
-          <span>Registrar {{ bottleType() === 'Formula' ? 'Fórmula' : 'Leite Extraído' }} ({{ bottleVolumeMl() }} mL)</span>
+        <button type="button" class="btn btn-primary" style="width: 100%;" (click)="saveBottleFeeding()">
+          Registrar {{ bottleType() === 'Formula' ? 'fórmula' : 'leite extraído' }} ({{ bottleVolumeMl() }} mL)
         </button>
 
         <details class="info-disclosure">
-          <summary>💡 Conservação do Leite Materno Extraído (pág. 28 a 30)</summary>
-          <div class="info-disclosure-body">
+          <summary>Conservação do leite materno extraído (p. 28 a 30)</summary>
+          <div class="info-disclosure-body prose">
             <ul>
               <li>Conservar em geladeira por até <strong>12 horas</strong> e no freezer/congelador por até <strong>15 dias</strong>.</li>
-              <li>Aquecer em banho-maria (fogo desligado); nunca ferver nem usar micro-ondas.</li>
-              <li>Oferecer preferencialmente em copo, xícara ou colher (evitar bicos, chupetas e mamadeiras).</li>
+              <li>Aquecer em banho-maria com fogo desligado; nunca ferver nem usar micro-ondas.</li>
+              <li>Oferecer preferencialmente em copo, xícara ou colher, evitando bicos e mamadeiras.</li>
             </ul>
             <app-official-reference page="p. 28 a 30" />
           </div>
         </details>
-      </div>
+      </section>
     </div>
   `
 })

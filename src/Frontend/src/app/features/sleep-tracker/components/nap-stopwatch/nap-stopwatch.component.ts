@@ -3,59 +3,85 @@ import { FormsModule } from '@angular/forms';
 import { RoutineStore } from '../../../../core/state/routine.store';
 import { PopupAlertService } from '../../../../core/services/popup-alert.service';
 import { OfficialReferenceComponent } from '../../../../shared/components/official-reference/official-reference.component';
+import { IconComponent } from '../../../../shared/components/icon/icon.component';
 
 @Component({
   selector: 'app-nap-stopwatch',
   standalone: true,
-  imports: [FormsModule, OfficialReferenceComponent],
-  template: `
-    <div class="card" style="border-top: 4px solid var(--cat-sleep);">
-      <h3 class="section-title">
-        <span aria-hidden="true">⏱️</span>
-        <span>Registrar Sessão de Sono</span>
-      </h3>
+  imports: [FormsModule, OfficialReferenceComponent, IconComponent],
+  styles: [`
+    .timer-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-subtle);
+      margin-bottom: var(--space-4);
+    }
 
-      <!-- Cronômetro de Ação Imediata -->
-      <div style="text-align: center; padding: 0.85rem; background: var(--bg-surface-elevated); border-radius: 14px; margin-bottom: 0.85rem;">
-        <div style="font-size: 0.74rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase;">Cronômetro de Sono</div>
-        <div class="mono-timer" style="font-size: 2.3rem; font-weight: 800; color: var(--cat-sleep); margin: 0.2rem 0;">
-          {{ formattedElapsed() }}
+    .timer-digits {
+      font-size: var(--text-display);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+  `],
+  template: `
+    <section class="surface">
+      <div class="section-header" style="margin-bottom: var(--space-3);">
+        <div>
+          <h2 class="section-title">Registrar sessão de sono</h2>
+          <p class="section-subtitle">Cronometre em tempo real ou informe a duração manual</p>
         </div>
-        <button type="button" class="btn btn-sleep" (click)="toggleTimer()">
-          <span aria-hidden="true">{{ isRunning() ? '⏸️' : '▶️' }}</span>
-          <span>{{ isRunning() ? 'Pausar Cronômetro' : 'Iniciar Cronômetro Agora' }}</span>
+      </div>
+
+      <div class="timer-band">
+        <div>
+          <div class="text-sm text-secondary">Cronômetro</div>
+          <div class="timer-digits tabular">{{ formattedElapsed() }}</div>
+        </div>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="!isRunning()"
+          (click)="toggleTimer()">
+          <app-icon [name]="isRunning() ? 'pause' : 'play'" [size]="15" />
+          <span>{{ isRunning() ? 'Pausar' : 'Iniciar agora' }}</span>
         </button>
       </div>
 
-      <!-- Campos de Registro Enxutos -->
-      <div class="grid-2">
-        <div>
-          <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Período</label>
+      <div class="grid-2" style="margin-bottom: var(--space-3);">
+        <div class="field">
+          <label class="field-label">Período</label>
           <select class="input-field" [(ngModel)]="sleepType">
-            <option value="Nap">☀️ Sono Diurno (Soneca)</option>
-            <option value="NightSleep">🌙 Sono Noturno</option>
+            <option value="Nap">Sono diurno (soneca)</option>
+            <option value="NightSleep">Sono noturno</option>
           </select>
         </div>
 
-        <div>
-          <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Duração (minutos)</label>
-          <input type="number" class="input-field" [(ngModel)]="durationMinutes" min="5" max="720" />
+        <div class="field">
+          <label class="field-label">Duração (minutos)</label>
+          <input type="number" class="input-field tabular" [(ngModel)]="durationMinutes" min="5" max="720" />
         </div>
 
-        <div>
-          <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Local</label>
+        <div class="field">
+          <label class="field-label">Local</label>
           <select class="input-field" [(ngModel)]="sleepLocation">
             <option value="Crib">Berço (barriga para cima)</option>
-            <option value="Lap">Colo / Posição Canguru</option>
+            <option value="Lap">Colo / posição canguru</option>
             <option value="Stroller">Carrinho</option>
             <option value="CoSleeping">Alojamento conjunto</option>
           </select>
         </div>
 
-        <div>
-          <label style="font-size: 0.78rem; font-weight: 600; display: block; margin-bottom: 0.2rem;">Como adormeceu</label>
+        <div class="field">
+          <label class="field-label">Como adormeceu</label>
           <select class="input-field" [(ngModel)]="fallingAsleepMethod">
-            <option value="Canções de ninar suaves e leitura">Canções suaves / leitura</option>
+            <option value="Canções de ninar suaves e leitura">Canções suaves e leitura</option>
             <option value="Aconchego no colo e toque suave">Aconchego no colo</option>
             <option value="Amamentação no peito">Amamentação no peito</option>
             <option value="Deitada de barriga para cima no berço">Sozinha no berço</option>
@@ -63,29 +89,27 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
         </div>
       </div>
 
-      <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; font-size: 0.84rem; margin-top: 0.75rem;">
-        <input type="checkbox" [(ngModel)]="hadResistance" style="width: 17px; height: 17px;" />
+      <label class="check-option" style="margin-bottom: var(--space-4);">
+        <input type="checkbox" [(ngModel)]="hadResistance" />
         <span>Apresentou resistência ou dificuldade para dormir</span>
       </label>
 
-      <button type="button" class="btn btn-sleep" style="width: 100%; margin-top: 0.85rem;" (click)="saveSleep()">
-        <span aria-hidden="true">💾</span>
-        <span>Salvar Sessão de Sono</span>
+      <button type="button" class="btn btn-primary" style="width: 100%;" (click)="saveSleep()">
+        <span>Salvar sessão de sono</span>
       </button>
 
-      <!-- Orientações Recolhidas sob Demanda -->
       <details class="info-disclosure">
-        <summary>💡 Orientações Oficiais sobre Sono Seguro (pág. 17, 41, 42 e 61)</summary>
-        <div class="info-disclosure-body">
+        <summary>Orientações sobre sono seguro (p. 17, 41, 42 e 61)</summary>
+        <div class="info-disclosure-body prose">
           <ul>
-            <li>Sempre posicionar o bebê de <strong>barriga para cima</strong>, com boca e nariz descobertos, sem travesseiro, cobertor ou objetos soltos no berço (grades com no máximo 6 cm entre elas — pág. 61).</li>
-            <li>Dia: ambiente normalmente iluminado e barulho habitual; Noite: ambiente escuro e silencioso.</li>
-            <li><strong>Sinal de perigo (pág. 23):</strong> Criança muito sonolenta, com dificuldade para acordar — procure urgência ou ligue 192 (SAMU).</li>
+            <li>Sempre posicionar o bebê de <strong>barriga para cima</strong>, com boca e nariz descobertos, sem travesseiro, cobertor ou objetos soltos no berço (grades com no máximo 6 cm entre elas, p. 61).</li>
+            <li>Dia: ambiente normalmente iluminado e barulho habitual; noite: ambiente escuro e silencioso.</li>
+            <li><strong>Sinal de perigo (p. 23):</strong> criança muito sonolenta, com dificuldade para acordar. Procure urgência ou ligue 192 (SAMU).</li>
           </ul>
           <app-official-reference page="p. 17, 23, 41, 42 e 61" />
         </div>
       </details>
-    </div>
+    </section>
   `
 })
 export class NapStopwatchComponent {

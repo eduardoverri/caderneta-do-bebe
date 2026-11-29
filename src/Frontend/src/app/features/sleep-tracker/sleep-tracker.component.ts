@@ -15,10 +15,12 @@ import { LoadingOverlayService } from '../../core/services/loading-overlay.servi
     TransitionReadinessChartComponent
   ],
   template: `
-    <app-wake-window-widget />
-    <div class="grid-2" style="margin-top: 1rem;">
-      <app-nap-stopwatch />
-      <app-transition-readiness-chart />
+    <div class="stack-lg">
+      <app-wake-window-widget />
+      <div class="grid-2">
+        <app-nap-stopwatch />
+        <app-transition-readiness-chart />
+      </div>
     </div>
   `
 })
@@ -29,11 +31,13 @@ export class SleepTrackerComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const babyId = this.babyStore.selectedBabyId();
-    if (babyId) {
+    if (babyId && !this.routineStore.wakeWindowStatus()) {
       await this.loadingOverlay.runWithLoading(
         () => this.routineStore.refreshSleep(babyId),
         'Carregando dados de sono do bebê...'
       );
+    } else if (babyId) {
+      void this.routineStore.refreshSleep(babyId);
     }
   }
 }
