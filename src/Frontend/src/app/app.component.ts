@@ -19,7 +19,7 @@ import { ChildrenManagerComponent } from './features/children/children-manager.c
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { CadernetaHubComponent } from './features/caderneta/caderneta-hub.component';
 import { SleepTrackerComponent } from './features/sleep-tracker/sleep-tracker.component';
-import { FeedingTrackerComponent } from './features/feeding-tracker/feeding-tracker.component';
+import { FeedingMode, FeedingTrackerComponent } from './features/feeding-tracker/feeding-tracker.component';
 import { DiapersTrackerComponent } from './features/diapers-tracker/diapers-tracker.component';
 import { HealthComponent } from './features/health-medications/health.component';
 import { MilestonesComponent } from './features/milestones/milestones.component';
@@ -369,7 +369,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
 
                   @switch (routineSubTab()) {
                     @case ('sleep') { <app-sleep-tracker /> }
-                    @case ('feeding') { <app-feeding-tracker /> }
+                    @case ('feeding') { <app-feeding-tracker [(activeMode)]="feedingMode" /> }
                     @case ('diapers') { <app-diapers-tracker /> }
                   }
                 </div>
@@ -442,6 +442,7 @@ export class AppComponent implements OnInit {
 
   readonly activeSection = signal<PrimarySection>('dashboard');
   readonly routineSubTab = signal<RoutineSubTab>('sleep');
+  readonly feedingMode = signal<FeedingMode>('BREAST_MILK');
   readonly developmentSubTab = signal<DevelopmentSubTab>('growth');
   readonly profileOpen = signal<boolean>(false);
   readonly alertsOpen = signal<boolean>(false);
@@ -496,9 +497,18 @@ export class AppComponent implements OnInit {
         this.activeSection.set('dashboard');
         break;
       case 'sleep':
-      case 'feeding':
       case 'diapers':
         this.routineSubTab.set(target);
+        this.activeSection.set('routine');
+        break;
+      case 'feeding':
+        this.feedingMode.set('BREAST_MILK');
+        this.routineSubTab.set('feeding');
+        this.activeSection.set('routine');
+        break;
+      case 'solids':
+        this.feedingMode.set('SOLIDS');
+        this.routineSubTab.set('feeding');
         this.activeSection.set('routine');
         break;
       case 'health':

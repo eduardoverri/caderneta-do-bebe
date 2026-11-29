@@ -20,7 +20,7 @@ import { QuickNavTarget } from '../../shared/components/quick-action-bar/quick-a
       <app-wake-window-widget
         [showAction]="true"
         (registerSleep)="openRoutine.emit('sleep')" />
-      <app-daily-summary-cards />
+      <app-daily-summary-cards (openRoutine)="openRoutine.emit($event)" />
       <app-timeline-feed />
     </div>
   `

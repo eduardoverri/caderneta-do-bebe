@@ -6,6 +6,7 @@ export type QuickNavTarget =
   | 'dashboard'
   | 'sleep'
   | 'feeding'
+  | 'solids'
   | 'diapers'
   | 'health'
   | 'growth'
@@ -50,12 +51,16 @@ export type QuickNavTarget =
       color: var(--text-primary);
       text-align: left;
       cursor: pointer;
-      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
     }
 
     .sheet-action:hover {
       background: var(--topic-bg-subtle, var(--bg-surface-subtle));
       border-color: var(--topic-accent, var(--border-strong));
+    }
+
+    .sheet-action:active {
+      transform: scale(0.985);
     }
 
     .sheet-action-lead {
@@ -181,6 +186,19 @@ export type QuickNavTarget =
           <app-icon name="chevron-right" [size]="16" />
         </button>
 
+        <button type="button" class="sheet-action" data-topic="feeding" (click)="openDetailed('solids')">
+          <span class="sheet-action-lead">
+            <span class="sheet-action-icon"><app-icon name="utensils" [size]="19" /></span>
+            <span>
+              <span class="sheet-action-title" style="display: block;">Registrar refeição sólida</span>
+              <span class="sheet-action-sub" style="display: block;">
+                Montar prato com os 4 grupos alimentares
+              </span>
+            </span>
+          </span>
+          <app-icon name="chevron-right" [size]="16" />
+        </button>
+
         <button type="button" class="sheet-action" data-topic="sleep" (click)="quickNap1Tap()">
           <span class="sheet-action-lead">
             <span class="sheet-action-icon"><app-icon name="moon" [size]="19" /></span>
@@ -207,7 +225,7 @@ export type QuickNavTarget =
       <div class="sheet-secondary-links">
         <button type="button" class="btn btn-sm" (click)="openDetailed('feeding')">
           <span class="cat-dot feeding" aria-hidden="true"></span>
-          <span>Cronômetro de mamada</span>
+          <span>Amamentação e leite</span>
         </button>
         <button type="button" class="btn btn-sm" (click)="openDetailed('sleep')">
           <span class="cat-dot sleep" aria-hidden="true"></span>
