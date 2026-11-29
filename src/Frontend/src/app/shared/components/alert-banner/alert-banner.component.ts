@@ -1,14 +1,51 @@
 import { Component, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { PopupAlertService, PopupAlertType } from '../../../core/services/popup-alert.service';
+import { AppIconName, IconComponent } from '../icon/icon.component';
 
 @Component({
   selector: 'app-alert-banner',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, IconComponent],
+  styles: [`
+    .alert-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      min-width: 0;
+      flex: 1;
+    }
+    .alert-icon {
+      margin-top: 2px;
+    }
+    .alert-content {
+      min-width: 0;
+      flex: 1;
+    }
+    .alert-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .alert-title {
+      font-size: var(--text-sm);
+      font-weight: 700;
+    }
+    .alert-time {
+      font-size: var(--text-sm);
+      opacity: 0.8;
+    }
+    .alert-msg {
+      font-size: var(--text-body);
+      margin-top: 0.15rem;
+      word-break: break-word;
+    }
+  `],
   template: `
     @if (popupService.alerts().length > 0) {
-      <div class="popup-overlay-stack no-print" role="region" aria-live="polite" aria-label="Notificações Pop-up">
+      <div class="popup-overlay-stack no-print" role="region" aria-live="polite" aria-label="Notificações">
         @for (alert of popupService.alerts(); track alert.id) {
           <div
             [attr.role]="alert.type === 'error' || alert.type === 'warning' ? 'alert' : 'status'"
@@ -17,22 +54,14 @@ import { PopupAlertService, PopupAlertType } from '../../../core/services/popup-
             [class.popup-error]="alert.type === 'error'"
             [class.popup-warning]="alert.type === 'warning'"
             [class.popup-info]="alert.type === 'info'">
-            <div style="display: flex; align-items: flex-start; gap: 0.65rem; min-width: 0; flex: 1;">
-              <span aria-hidden="true" style="font-size: 1.25rem; line-height: 1.2; flex-shrink: 0;">
-                {{ getIcon(alert.type) }}
-              </span>
-              <div style="min-width: 0; flex: 1;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
-                  <span style="font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em;">
-                    {{ alert.title }}
-                  </span>
-                  <span style="font-size: 0.7rem; font-weight: 700; opacity: 0.85;">
-                    {{ alert.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}
-                  </span>
+            <div class="alert-body">
+              <app-icon class="alert-icon" [name]="getIconName(alert.type)" [size]="18" />
+              <div class="alert-content">
+                <div class="alert-head">
+                  <span class="alert-title">{{ alert.title }}</span>
+                  <span class="alert-time tabular">{{ alert.createdAt | date:'HH:mm' }}</span>
                 </div>
-                <div style="font-size: 0.86rem; font-weight: 600; margin-top: 0.15rem; word-break: break-word;">
-                  {{ alert.message }}
-                </div>
+                <p class="alert-msg">{{ alert.message }}</p>
               </div>
             </div>
 
@@ -40,9 +69,9 @@ import { PopupAlertService, PopupAlertType } from '../../../core/services/popup-
               type="button"
               class="popup-close-btn"
               (click)="popupService.dismiss(alert.id)"
-              aria-label="Fechar alerta pop-up"
+              aria-label="Fechar notificação"
               title="Fechar">
-              ✕
+              <app-icon name="x" [size]="16" />
             </button>
           </div>
         }
@@ -53,16 +82,16 @@ import { PopupAlertService, PopupAlertType } from '../../../core/services/popup-
 export class AlertBannerComponent {
   readonly popupService = inject(PopupAlertService);
 
-  getIcon(type: PopupAlertType): string {
+  getIconName(type: PopupAlertType): AppIconName {
     switch (type) {
       case 'success':
-        return '✅';
+        return 'check-circle';
       case 'error':
-        return '🚨';
+        return 'alert-circle';
       case 'warning':
-        return '⚠️';
+        return 'alert-triangle';
       case 'info':
-        return 'ℹ️';
+        return 'info';
     }
   }
 }

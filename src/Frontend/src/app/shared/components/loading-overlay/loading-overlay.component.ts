@@ -14,19 +14,9 @@ import { LoadingOverlayService } from '../../../core/services/loading-overlay.se
       closedby="none"
       (cancel)="$event.preventDefault()">
       <div class="loading-overlay-card">
-        <div class="loading-spinner-wrapper" aria-hidden="true">
-          <div class="loading-spinner"></div>
-          <span class="loading-baby-icon">👶</span>
-        </div>
-
-        <h2 id="loading-title" class="loading-title">Carregando Dados</h2>
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <h2 id="loading-title" class="loading-title">Atualizando dados</h2>
         <p id="loading-desc" class="loading-message">{{ loadingService.message() }}</p>
-
-        <div class="loading-pulse-dots" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
       </div>
     </dialog>
   `,
@@ -47,7 +37,7 @@ export class LoadingOverlayComponent {
           try {
             el.showModal();
           } catch {
-            // Caso já esteja aberto
+            // Já aberto
           }
         }
       } else {
@@ -55,11 +45,10 @@ export class LoadingOverlayComponent {
           try {
             el.close();
           } catch {
-            // Caso já esteja fechado
+            // Já fechado
           }
         }
       }
     });
   }
 }
-

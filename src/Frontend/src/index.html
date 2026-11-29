@@ -3,25 +3,29 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Caderneta do Bebê — Passaporte da Cidadania (5ª Edição - MS)</title>
+  <title>Caderneta do Bebê · Passaporte da Cidadania</title>
   <base href="/">
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="application-name" content="Caderneta do Bebê">
   <meta name="apple-mobile-web-app-title" content="Caderneta do Bebê">
-  <meta name="theme-color" content="#FAF7F2">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F8F7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="color-scheme" content="light">
-  <link rel="icon" type="image/png" href="app-icon.png">
-  <link rel="apple-touch-icon" href="app-icon.png">
   <script>
     try {
-      const savedScheme = localStorage.getItem("color-scheme") || "light";
-      document.querySelector('meta[name="color-scheme"]').content = savedScheme;
-      document.querySelector('meta[name="theme-color"]').content = savedScheme === "dark" ? "#0A0B0E" : "#FAF7F2";
+      const saved = localStorage.getItem("color-scheme");
+      const scheme = saved === "light" || saved === "dark" ? saved : "light dark";
+      document.querySelector('meta[name="color-scheme"]').content = scheme;
+      const isDark = scheme === "dark" || (scheme === "light dark" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.querySelector('meta[name="theme-color"]').content = isDark ? "#0C0B0A" : "#F6F8F7";
     } catch (_) { }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="app-icon.svg">
+  <link rel="apple-touch-icon" href="app-icon.png">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="manifest" href="manifest.webmanifest">
 </head>
