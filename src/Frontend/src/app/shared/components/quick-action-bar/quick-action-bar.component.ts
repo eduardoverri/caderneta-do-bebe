@@ -4,6 +4,7 @@ import { IconComponent } from '../icon/icon.component';
 
 export type QuickNavTarget =
   | 'dashboard'
+  | 'routine'
   | 'sleep'
   | 'feeding'
   | 'solids'
@@ -108,11 +109,11 @@ export type QuickNavTarget =
       type="button"
       class="mobile-register-fab no-print"
       (click)="openQuickSheet()"
-      aria-label="Registrar: abrir registro rápido de rotina"
+      aria-label="Abrir registro rápido de rotina"
+      title="Registrar"
       aria-haspopup="dialog"
       [attr.aria-expanded]="isOpen()">
-      <app-icon name="plus" [size]="20" [strokeWidth]="2.3" />
-      <span>Registrar</span>
+      <app-icon name="plus" [size]="26" [strokeWidth]="2.4" />
     </button>
 
     <nav
@@ -131,11 +132,11 @@ export type QuickNavTarget =
       <button
         type="button"
         class="dock-item"
-        [class.active]="isFeedingActive"
-        [attr.aria-current]="isFeedingActive ? 'page' : null"
-        (click)="navigateTab.emit('feeding')">
-        <app-icon name="utensils" [size]="20" />
-        <span>Alimentação</span>
+        [class.active]="activeSection === 'routine'"
+        [attr.aria-current]="activeSection === 'routine' ? 'page' : null"
+        (click)="navigateTab.emit('routine')">
+        <app-icon name="clock" [size]="20" />
+        <span>Rotina</span>
       </button>
 
       <button
@@ -260,15 +261,10 @@ export type QuickNavTarget =
 export class QuickActionBarComponent implements AfterViewInit {
   readonly store = inject(RoutineStore);
   @Input() activeSection = 'dashboard';
-  @Input() activeRoutineSubTab: 'sleep' | 'feeding' | 'diapers' = 'sleep';
   @Output() readonly navigateTab = new EventEmitter<QuickNavTarget>();
 
   @ViewChild('quickSheet') quickSheetRef?: ElementRef<HTMLDialogElement>;
   readonly isOpen = signal(false);
-
-  get isFeedingActive(): boolean {
-    return this.activeSection === 'routine' && this.activeRoutineSubTab === 'feeding';
-  }
 
   ngAfterViewInit(): void {
     const dialog = this.quickSheetRef?.nativeElement;

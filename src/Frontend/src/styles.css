@@ -624,7 +624,7 @@ textarea {
    App Shell (Navegação 1-Linha Desktop + Dock Rotulado Mobile)
    ========================================================================== */
 html {
-  scroll-padding-bottom: calc(var(--mobile-dock-height) + 4.5rem + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(var(--mobile-dock-height) + 5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .pwa-shell {
@@ -636,7 +636,7 @@ html {
 }
 
 .pwa-shell.has-bottom-dock {
-  padding-block-end: calc(var(--mobile-dock-height) + 4.5rem + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--mobile-dock-height) + 5rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 860px) {
@@ -932,23 +932,18 @@ html {
 .mobile-register-fab {
   position: fixed;
   inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
-  inset-block-end: calc(var(--mobile-dock-height) + 0.85rem + env(safe-area-inset-bottom, 0px));
+  inset-block-end: calc(var(--mobile-dock-height) + 0.9rem + env(safe-area-inset-bottom, 0px));
   z-index: 55;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-block-size: 48px;
-  min-inline-size: 48px;
-  padding: 0.65rem 1.1rem;
+  inline-size: 56px;
+  block-size: 56px;
+  padding: 0;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--accent-primary);
   color: var(--accent-primary-ink);
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
   box-shadow: var(--shadow-floating);
   cursor: pointer;
   transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 160ms var(--ease-out);
