@@ -9,9 +9,13 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   standalone: true,
   imports: [OfficialReferenceComponent, IconComponent],
   template: `
-    <section class="surface">
+    <section class="surface" data-topic="health">
       <div class="section-header">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot health" aria-hidden="true"></span>
+            <span>Saúde · Suplementação</span>
+          </div>
           <h2 class="section-title">Suplementação diária em uso</h2>
           <p class="section-subtitle">Confirme a administração preventiva registrada na Caderneta</p>
         </div>

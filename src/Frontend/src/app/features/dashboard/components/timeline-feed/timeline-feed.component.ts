@@ -20,7 +20,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
     }
 
     .edit-panel {
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border: 1px solid var(--topic-border, transparent);
       border-radius: var(--radius-md);
       padding: var(--space-4);
       margin-bottom: var(--space-4);
@@ -55,9 +56,13 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
     }
   `],
   template: `
-    <section class="surface" aria-label="Linha do tempo de registros">
+    <section class="surface" [attr.data-topic]="activeTimelineTopic()" aria-label="Linha do tempo de registros">
       <div class="section-header" style="margin-bottom: var(--space-3);">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot" [class]="activeTimelineTopic()" aria-hidden="true"></span>
+            <span>Histórico · {{ activeTimelineTopicLabel() }}</span>
+          </div>
           <h2 class="section-title">Linha do tempo</h2>
           <p class="section-subtitle">Registros recentes de rotina e sinais clínicos</p>
         </div>
@@ -79,6 +84,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
             type="button"
             role="tab"
             class="segmented-btn"
+            data-topic="timeline"
             [attr.aria-selected]="categoryFilter() === 'ALL'"
             [class.active]="categoryFilter() === 'ALL'"
             (click)="setCategoryFilter('ALL')">
@@ -88,6 +94,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
             type="button"
             role="tab"
             class="segmented-btn"
+            data-topic="sleep"
             [attr.aria-selected]="categoryFilter() === 'Sleep'"
             [class.active]="categoryFilter() === 'Sleep'"
             (click)="setCategoryFilter('Sleep')">
@@ -97,6 +104,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
             type="button"
             role="tab"
             class="segmented-btn"
+            data-topic="feeding"
             [attr.aria-selected]="categoryFilter() === 'Feeding'"
             [class.active]="categoryFilter() === 'Feeding'"
             (click)="setCategoryFilter('Feeding')">
@@ -106,6 +114,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
             type="button"
             role="tab"
             class="segmented-btn"
+            data-topic="diaper"
             [attr.aria-selected]="categoryFilter() === 'Diaper'"
             [class.active]="categoryFilter() === 'Diaper'"
             (click)="setCategoryFilter('Diaper')">
@@ -115,6 +124,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
             type="button"
             role="tab"
             class="segmented-btn"
+            data-topic="health"
             [attr.aria-selected]="categoryFilter() === 'Medication'"
             [class.active]="categoryFilter() === 'Medication'"
             (click)="setCategoryFilter('Medication')">
@@ -124,7 +134,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
       </div>
 
       @if (editingEvent(); as editEv) {
-        <div class="edit-panel stack-sm">
+        <div class="edit-panel stack-sm" [attr.data-topic]="getCategoryDotClass(editEv.category)">
           <div class="row-between">
             <h3 class="text-body" style="font-weight: 700;">
               Alterar registro · {{ getCategoryLabel(editEv.category) }}
@@ -183,7 +193,7 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
                     {{ ev.timestamp | date:'dd/MM HH:mm' }}
                   </td>
                   <td>
-                    <span class="cat-cell">
+                    <span class="topic-pill" [attr.data-topic]="getCategoryDotClass(ev.category)">
                       <span class="cat-dot" [class]="getCategoryDotClass(ev.category)" aria-hidden="true"></span>
                       <span>{{ getCategoryLabel(ev.category) }}</span>
                     </span>
@@ -298,6 +308,26 @@ export class TimelineFeedComponent {
   readonly pageSizeOptions = [10, 25, 50, 100];
   readonly pageSize = signal<number>(25);
   readonly currentPage = signal<number>(1);
+
+  readonly activeTimelineTopic = computed<string>(() => {
+    switch (this.categoryFilter()) {
+      case 'Sleep': return 'sleep';
+      case 'Feeding': return 'feeding';
+      case 'Diaper': return 'diaper';
+      case 'Medication': return 'health';
+      default: return 'timeline';
+    }
+  });
+
+  readonly activeTimelineTopicLabel = computed<string>(() => {
+    switch (this.categoryFilter()) {
+      case 'Sleep': return 'Sono';
+      case 'Feeding': return 'Alimentação';
+      case 'Diaper': return 'Fraldas';
+      case 'Medication': return 'Saúde';
+      default: return 'Todos os tópicos';
+    }
+  });
 
   readonly filteredEvents = computed(() => {
     const all = this.store.events();

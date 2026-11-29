@@ -9,9 +9,13 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
   standalone: true,
   imports: [FormsModule, OfficialReferenceComponent],
   template: `
-    <section class="surface">
+    <section class="surface" data-topic="feeding">
       <div class="section-header">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot feeding" aria-hidden="true"></span>
+            <span>Alimentação · Sólidos</span>
+          </div>
           <h2 class="section-title">Registrar refeição sólida</h2>
           <p class="section-subtitle">Monte o prato conforme os quatro grupos alimentares da Caderneta</p>
         </div>

@@ -6,7 +6,7 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
   standalone: true,
   imports: [OfficialReferenceComponent],
   template: `
-    <details class="section-accordion">
+    <details class="section-accordion" data-topic="feeding">
       <summary>Guia oficial: 12 passos para uma alimentação adequada e saudável (p. 33–35)</summary>
       <div class="accordion-body stack">
         <div class="grid-3">

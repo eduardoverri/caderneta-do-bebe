@@ -15,7 +15,8 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
   imports: [FormsModule, DatePipe, BabyAgePipe, OfficialReferenceComponent, IconComponent],
   styles: [`
     .chart-stage {
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border: 1px solid var(--topic-border, transparent);
       border-radius: var(--radius-md);
       padding: var(--space-4);
     }
@@ -33,7 +34,7 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
   `],
   template: `
     @if (babyStore.activeBaby(); as baby) {
-      <div class="stack">
+      <div class="stack" data-topic="growth">
         <section class="metric-strip cols-4" aria-label="Indicadores antropométricos atuais">
           <div class="metric-cell">
             <div class="metric-label"><span>Peso atual</span></div>
@@ -96,6 +97,10 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
           <section class="surface">
             <div class="section-header">
               <div>
+                <div class="topic-eyebrow">
+                  <span class="cat-dot growth" aria-hidden="true"></span>
+                  <span>Crescimento · Medidas</span>
+                </div>
                 <h2 class="section-title">Histórico antropométrico e PA</h2>
                 <p class="section-subtitle">Classificações conforme curvas Intergrowth-21 e OMS</p>
               </div>
@@ -194,6 +199,10 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
           <section class="surface">
             <div class="section-header">
               <div>
+                <div class="topic-eyebrow">
+                  <span class="cat-dot growth" aria-hidden="true"></span>
+                  <span>Crescimento · Aferição</span>
+                </div>
                 <h2 class="section-title">
                   {{ editingGrowthId() ? 'Alterar medida antropométrica' : 'Registrar nova medida e PA' }}
                 </h2>
@@ -282,6 +291,10 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
         @if (activeTab() === 'CHARTS') {
           <section class="surface stack">
             <div>
+              <div class="topic-eyebrow">
+                <span class="cat-dot growth" aria-hidden="true"></span>
+                <span>Crescimento · Curvas OMS</span>
+              </div>
               <h2 class="section-title">Gráficos oficiais de crescimento (p. 90 a 100)</h2>
               <p class="section-subtitle">Selecione a curva correspondente à idade e ao indicador</p>
             </div>

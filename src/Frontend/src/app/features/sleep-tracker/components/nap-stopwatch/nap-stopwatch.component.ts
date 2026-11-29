@@ -18,7 +18,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
       gap: var(--space-3);
       padding: var(--space-4);
       border-radius: var(--radius-md);
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border: 1px solid var(--topic-border, transparent);
       margin-bottom: var(--space-4);
     }
 
@@ -31,9 +32,13 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
     }
   `],
   template: `
-    <section class="surface">
+    <section class="surface" data-topic="sleep">
       <div class="section-header" style="margin-bottom: var(--space-3);">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot sleep" aria-hidden="true"></span>
+            <span>Sono · Cronômetro</span>
+          </div>
           <h2 class="section-title">Registrar sessão de sono</h2>
           <p class="section-subtitle">Cronometre em tempo real ou informe a duração manual</p>
         </div>

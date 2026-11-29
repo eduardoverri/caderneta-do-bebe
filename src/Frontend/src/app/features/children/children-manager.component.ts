@@ -15,10 +15,14 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
   standalone: true,
   imports: [FormsModule, DatePipe, BabyAgePipe, OfficialReferenceComponent, IconComponent],
   template: `
-    <div class="grid-2">
+    <div class="grid-2" data-topic="family">
       <section class="surface">
         <div class="section-header">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot family" aria-hidden="true"></span>
+              <span>Família · Perfis</span>
+            </div>
             <h2 class="section-title">Crianças vinculadas</h2>
             <p class="section-subtitle">
               Conta: <strong>{{ authService.currentUser()?.email }}</strong> · {{ babyStore.babies().length }} cadastro(s)
@@ -134,6 +138,10 @@ import { IconComponent } from '../../shared/components/icon/icon.component';
       <section class="surface">
         <div class="section-header">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot family" aria-hidden="true"></span>
+              <span>Família · Novo cadastro</span>
+            </div>
             <h2 class="section-title">Cadastrar nova criança</h2>
             <p class="section-subtitle">Dados iniciais de nascimento e medidas atuais</p>
           </div>

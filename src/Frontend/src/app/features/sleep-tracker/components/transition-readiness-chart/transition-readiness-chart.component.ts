@@ -8,9 +8,13 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
   imports: [OfficialReferenceComponent],
   template: `
     @if (store.napTransition(); as tr) {
-      <section class="surface">
+      <section class="surface" data-topic="sleep">
         <div class="section-header" style="margin-bottom: var(--space-3);">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot sleep" aria-hidden="true"></span>
+              <span>Sono · Transição de sonecas</span>
+            </div>
             <h2 class="section-title">Transição de sonecas</h2>
             <p class="section-subtitle">Prontidão baseada na resistência dos últimos 10 dias</p>
           </div>

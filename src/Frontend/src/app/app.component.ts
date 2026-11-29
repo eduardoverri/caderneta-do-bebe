@@ -60,8 +60,8 @@ type DevelopmentSubTab = 'growth' | 'milestones';
     }
 
     .header-panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-hairline);
+      background: var(--topic-bg, var(--bg-surface));
+      border: 1px solid var(--topic-border, var(--border-hairline));
       border-radius: var(--radius-md);
       padding: var(--space-3) var(--space-4);
       box-shadow: var(--shadow-floating);
@@ -208,7 +208,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
 
           @if (alertsOpen() && babyStore.hasBabies()) {
             <div class="header-panel-wrap">
-              <div class="header-panel">
+              <div class="header-panel" data-topic="timeline">
                 <div class="row-between" style="margin-bottom: 0.75rem;">
                   <div class="row">
                     <app-icon name="bell" [size]="16" />
@@ -265,7 +265,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
 
           @if (profileOpen()) {
             <div class="header-panel-wrap">
-              <div class="header-panel stack-sm">
+              <div class="header-panel stack-sm" data-topic="family">
                 <div class="row-between">
                   @if (authService.currentUser(); as gUser) {
                     <div>
@@ -335,6 +335,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
                         type="button"
                         role="tab"
                         class="segmented-btn"
+                        data-topic="sleep"
                         [attr.aria-selected]="routineSubTab() === 'sleep'"
                         [class.active]="routineSubTab() === 'sleep'"
                         (click)="selectRoutineSubTab('sleep')">
@@ -345,6 +346,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
                         type="button"
                         role="tab"
                         class="segmented-btn"
+                        data-topic="feeding"
                         [attr.aria-selected]="routineSubTab() === 'feeding'"
                         [class.active]="routineSubTab() === 'feeding'"
                         (click)="selectRoutineSubTab('feeding')">
@@ -355,6 +357,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
                         type="button"
                         role="tab"
                         class="segmented-btn"
+                        data-topic="diaper"
                         [attr.aria-selected]="routineSubTab() === 'diapers'"
                         [class.active]="routineSubTab() === 'diapers'"
                         (click)="selectRoutineSubTab('diapers')">
@@ -382,6 +385,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
                         type="button"
                         role="tab"
                         class="segmented-btn"
+                        data-topic="growth"
                         [attr.aria-selected]="developmentSubTab() === 'growth'"
                         [class.active]="developmentSubTab() === 'growth'"
                         (click)="selectDevelopmentSubTab('growth')">
@@ -392,6 +396,7 @@ type DevelopmentSubTab = 'growth' | 'milestones';
                         type="button"
                         role="tab"
                         class="segmented-btn"
+                        data-topic="milestone"
                         [attr.aria-selected]="developmentSubTab() === 'milestones'"
                         [class.active]="developmentSubTab() === 'milestones'"
                         (click)="selectDevelopmentSubTab('milestones')">

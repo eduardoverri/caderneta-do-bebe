@@ -10,9 +10,13 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   standalone: true,
   imports: [FormsModule, OfficialReferenceComponent, IconComponent],
   template: `
-    <section class="surface">
+    <section class="surface" data-topic="feeding">
       <div class="section-header">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot feeding" aria-hidden="true"></span>
+            <span>Alimentação · Alérgenos</span>
+          </div>
           <h2 class="section-title">Monitoramento de novos alimentos (72h)</h2>
           <p class="section-subtitle">Acompanhe possíveis reações nas primeiras 72 horas após a oferta</p>
         </div>

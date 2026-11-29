@@ -11,9 +11,13 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   standalone: true,
   imports: [FormsModule, OfficialReferenceComponent, IconComponent],
   template: `
-    <section class="surface">
+    <section class="surface" data-topic="health">
       <div class="section-header">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot health" aria-hidden="true"></span>
+            <span>Saúde · Medicação segura</span>
+          </div>
           <h2 class="section-title">Administração segura de medicamentos</h2>
           <p class="section-subtitle tabular">
             Peso de referência: <strong>{{ weightKg() }} kg</strong> · Teto seguro estimado: <strong>{{ maxSafeMg() }} mg</strong>

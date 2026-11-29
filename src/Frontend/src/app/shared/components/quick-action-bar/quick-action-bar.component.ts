@@ -45,8 +45,8 @@ export type QuickNavTarget =
       width: 100%;
       padding: 0.85rem 1rem;
       border-radius: var(--radius-md);
-      border: 1px solid var(--border-hairline);
-      background: var(--bg-surface);
+      border: 1px solid var(--topic-border, var(--border-hairline));
+      background: var(--topic-bg, var(--bg-surface));
       color: var(--text-primary);
       text-align: left;
       cursor: pointer;
@@ -54,8 +54,8 @@ export type QuickNavTarget =
     }
 
     .sheet-action:hover {
-      background: var(--bg-surface-subtle);
-      border-color: var(--border-strong);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border-color: var(--topic-accent, var(--border-strong));
     }
 
     .sheet-action-lead {
@@ -69,8 +69,9 @@ export type QuickNavTarget =
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: var(--bg-surface-subtle);
-      color: var(--accent-primary);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      color: var(--topic-accent, var(--accent-primary));
+      border: 1px solid var(--topic-border, transparent);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -167,7 +168,7 @@ export type QuickNavTarget =
       </div>
 
       <div class="sheet-grid">
-        <button type="button" class="sheet-action" (click)="quickBreast1Tap()">
+        <button type="button" class="sheet-action" data-topic="feeding" (click)="quickBreast1Tap()">
           <span class="sheet-action-lead">
             <span class="sheet-action-icon"><app-icon name="droplet" [size]="19" /></span>
             <span>
@@ -180,7 +181,7 @@ export type QuickNavTarget =
           <app-icon name="chevron-right" [size]="16" />
         </button>
 
-        <button type="button" class="sheet-action" (click)="quickNap1Tap()">
+        <button type="button" class="sheet-action" data-topic="sleep" (click)="quickNap1Tap()">
           <span class="sheet-action-lead">
             <span class="sheet-action-icon"><app-icon name="moon" [size]="19" /></span>
             <span>
@@ -191,7 +192,7 @@ export type QuickNavTarget =
           <app-icon name="chevron-right" [size]="16" />
         </button>
 
-        <button type="button" class="sheet-action" (click)="quickDiaper1Tap()">
+        <button type="button" class="sheet-action" data-topic="diaper" (click)="quickDiaper1Tap()">
           <span class="sheet-action-lead">
             <span class="sheet-action-icon"><app-icon name="diaper" [size]="19" /></span>
             <span>
@@ -205,19 +206,19 @@ export type QuickNavTarget =
 
       <div class="sheet-secondary-links">
         <button type="button" class="btn btn-sm" (click)="openDetailed('feeding')">
-          <app-icon name="clock" [size]="15" />
+          <span class="cat-dot feeding" aria-hidden="true"></span>
           <span>Cronômetro de mamada</span>
         </button>
         <button type="button" class="btn btn-sm" (click)="openDetailed('sleep')">
-          <app-icon name="moon" [size]="15" />
+          <span class="cat-dot sleep" aria-hidden="true"></span>
           <span>Cronômetro de sono</span>
         </button>
         <button type="button" class="btn btn-sm" (click)="openDetailed('diapers')">
-          <app-icon name="diaper" [size]="15" />
+          <span class="cat-dot diaper" aria-hidden="true"></span>
           <span>Fralda detalhada</span>
         </button>
         <button type="button" class="btn btn-sm" (click)="openDetailed('health')">
-          <app-icon name="pill" [size]="15" />
+          <span class="cat-dot health" aria-hidden="true"></span>
           <span>Dose segura</span>
         </button>
       </div>

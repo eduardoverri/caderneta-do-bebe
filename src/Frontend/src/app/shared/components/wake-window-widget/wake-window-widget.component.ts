@@ -76,7 +76,7 @@ import { IconComponent } from '../icon/icon.component';
       position: relative;
       height: 8px;
       border-radius: 999px;
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
       overflow: hidden;
     }
 
@@ -86,6 +86,7 @@ import { IconComponent } from '../icon/icon.component';
       bottom: 0;
       right: 0;
       background: var(--accent-soft);
+      background: color-mix(in oklab, var(--topic-accent, var(--accent-primary)) 22%, transparent);
     }
 
     .wake-fill {
@@ -105,9 +106,13 @@ import { IconComponent } from '../icon/icon.component';
   `],
   template: `
     @if (store.wakeWindowStatus(); as ww) {
-      <section class="surface" aria-label="Janela de vigília atual">
+      <section class="surface" data-topic="sleep" aria-label="Janela de vigília atual">
         <div class="wake-top">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot sleep" aria-hidden="true"></span>
+              <span>Sono · Janela de vigília</span>
+            </div>
             <h1 class="wake-heading tabular">
               Acordada há {{ timer.awakeMinutes() | duration }}
             </h1>

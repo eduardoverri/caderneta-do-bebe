@@ -58,7 +58,8 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
     }
 
     .vaccine-edit-drawer {
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border: 1px solid var(--topic-border, transparent);
       border-radius: var(--radius-md);
       padding: var(--space-4);
       margin-top: 0.25rem;
@@ -71,10 +72,14 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
     }
   `],
   template: `
-    <div class="stack">
+    <div class="stack" data-topic="health">
       <section class="surface">
         <div class="section-header">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot health" aria-hidden="true"></span>
+              <span>Saúde · Vacinação</span>
+            </div>
             <h2 class="section-title">Calendário Nacional de Vacinação</h2>
             <p class="section-subtitle tabular">
               {{ appliedCount() }} aplicadas · {{ pendingCount() }} pendentes · {{ (babyStore.activeBaby().campaignVaccines || []).length }} campanhas

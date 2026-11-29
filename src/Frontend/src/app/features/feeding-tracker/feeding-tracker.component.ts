@@ -70,9 +70,13 @@ import { HungerCuesGuideComponent } from './components/hunger-cues-guide/hunger-
           <app-allergen-monitor />
         }
         @case ('HISTORY') {
-          <section class="surface">
+          <section class="surface" data-topic="feeding">
             <div class="section-header">
               <div>
+                <div class="topic-eyebrow">
+                  <span class="cat-dot feeding" aria-hidden="true"></span>
+                  <span>Alimentação · Histórico</span>
+                </div>
                 <h2 class="section-title">Histórico de mamadas e refeições</h2>
                 <p class="section-subtitle tabular">{{ feedingEvents().length }} registro(s) salvos</p>
               </div>

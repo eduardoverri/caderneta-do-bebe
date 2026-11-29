@@ -12,9 +12,13 @@ import { OfficialReferenceComponent } from '../../shared/components/official-ref
   standalone: true,
   imports: [FormsModule, QuickCodePadComponent, StoolVisualPickerComponent, OfficialReferenceComponent],
   template: `
-    <section class="surface">
+    <section class="surface" data-topic="diaper">
       <div class="section-header">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot diaper" aria-hidden="true"></span>
+            <span>Fraldas e hidratação</span>
+          </div>
           <h2 class="section-title">Registro de fraldas e fezes</h2>
           <p class="section-subtitle tabular">
             Código selecionado: <strong>{{ state }}{{ volume }}</strong> · {{ store.hydrationStatusMessage() }}

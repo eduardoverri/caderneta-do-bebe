@@ -12,7 +12,8 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
     .total-display {
       padding: var(--space-4);
       border-radius: var(--radius-md);
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border: 1px solid var(--topic-border, transparent);
       text-align: center;
       margin-bottom: var(--space-4);
     }
@@ -40,7 +41,7 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
     }
 
     .side-btn:hover {
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
     }
 
     .side-btn.recording {
@@ -56,9 +57,13 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
   `],
   template: `
     <div class="grid-2">
-      <section class="surface">
+      <section class="surface" data-topic="feeding">
         <div class="section-header" style="margin-bottom: var(--space-3);">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot feeding" aria-hidden="true"></span>
+              <span>Alimentação · Livre demanda</span>
+            </div>
             <h2 class="section-title">Amamentação no peito</h2>
             <p class="section-subtitle">
               Última mama: <strong>{{ store.lastBreastSide() === 'Left' ? 'Esquerda' : 'Direita' }}</strong>
@@ -114,9 +119,13 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
         </details>
       </section>
 
-      <section class="surface">
+      <section class="surface" data-topic="feeding">
         <div class="section-header" style="margin-bottom: var(--space-3);">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot feeding" aria-hidden="true"></span>
+              <span>Alimentação · Volume</span>
+            </div>
             <h2 class="section-title">Leite extraído ou fórmula</h2>
             <p class="section-subtitle">Registre o volume ingerido em mililitros</p>
           </div>

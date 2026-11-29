@@ -14,7 +14,8 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
       display: inline-flex;
       padding: 0.2rem;
       border-radius: var(--radius-sm);
-      background: var(--bg-surface-subtle);
+      background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+      border: 1px solid var(--topic-border, transparent);
       gap: 0.15rem;
       flex-shrink: 0;
     }
@@ -58,9 +59,13 @@ import { OfficialReferenceComponent } from '../../../../shared/components/offici
   `],
   template: `
     @if (babyStore.activeBaby(); as baby) {
-      <div class="stack">
+      <div class="stack" data-topic="milestone">
         <section class="surface row-between">
           <div>
+            <div class="topic-eyebrow">
+              <span class="cat-dot milestone" aria-hidden="true"></span>
+              <span>Desenvolvimento · Marcos e M-CHAT</span>
+            </div>
             <h2 class="section-title">
               {{ baby.developmentSurveillance?.overallClassification || 'Desenvolvimento adequado' }}
             </h2>

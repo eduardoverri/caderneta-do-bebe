@@ -9,9 +9,9 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
   imports: [DurationPipe, IconComponent],
   template: `
     <section class="metric-strip cols-3" aria-label="Resumo do dia">
-      <div class="metric-cell">
+      <div class="metric-cell" data-topic="feeding">
         <div class="metric-label">
-          <span class="row" style="gap: 0.45rem;">
+          <span class="row" style="gap: 0.45rem; color: var(--topic-accent); font-weight: 700;">
             <span class="cat-dot feeding" aria-hidden="true"></span>
             <span>Alimentação</span>
           </span>
@@ -20,9 +20,9 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
         <div class="metric-value">{{ store.lastFeedingSummary() }}</div>
       </div>
 
-      <div class="metric-cell">
+      <div class="metric-cell" data-topic="diaper">
         <div class="metric-label">
-          <span class="row" style="gap: 0.45rem;">
+          <span class="row" style="gap: 0.45rem; color: var(--topic-accent); font-weight: 700;">
             <span class="cat-dot diaper" aria-hidden="true"></span>
             <span>Fraldas hoje</span>
           </span>
@@ -39,9 +39,9 @@ import { IconComponent } from '../../../../shared/components/icon/icon.component
         }
       </div>
 
-      <div class="metric-cell">
+      <div class="metric-cell" data-topic="sleep">
         <div class="metric-label">
-          <span class="row" style="gap: 0.45rem;">
+          <span class="row" style="gap: 0.45rem; color: var(--topic-accent); font-weight: 700;">
             <span class="cat-dot sleep" aria-hidden="true"></span>
             <span>Sono hoje</span>
           </span>

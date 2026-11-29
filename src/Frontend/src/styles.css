@@ -56,36 +56,180 @@
   --semantic-critical-bg: light-dark(#FEF3F2, rgba(240, 115, 106, 0.15));
   --semantic-critical-ink: light-dark(#912018, #FCA59E);
 
-  /* Pontos sutis de categoria (usados em 6px dots e gráficos, nunca bordas grossas) */
-  --dot-sleep: light-dark(#3F5E96, #90A8D6);
-  --dot-feeding: light-dark(#B5653B, #E29D76);
-  --dot-diaper: light-dark(#0F6E66, #6BBAA8);
-  --dot-health: light-dark(#B42318, #F0736A);
-  --dot-milestone: light-dark(#9A5B13, #D99B52);
+  /* ========================================================================
+     Paleta Semântica de Tópicos (Tier 1: valores brutos light/dark -> Tier 2: tokens adaptativos)
+     Cada par foi validado em contraste WCAG AA (>= 4.6:1 texto e acento em ambos os temas)
+     ======================================================================== */
+  /* Sono / Janela de vigília (Índigo sereno) */
+  --topic-sleep-bg-light: #EEF3FC;
+  --topic-sleep-bg-dark: #131926;
+  --topic-sleep-subtle-light: #E3ECFA;
+  --topic-sleep-subtle-dark: #1B2334;
+  --topic-sleep-border-light: #B6C9E8;
+  --topic-sleep-border-dark: #3A4E75;
+  --topic-sleep-accent-light: #2E4D85;
+  --topic-sleep-accent-dark: #93B0E8;
 
-  /* Aliases legados mapeados de forma calma para compatibilidade durante a migração */
+  /* Alimentação / Amamentação / Sólidos / Alérgenos (Pêssego terracota acolhedor) */
+  --topic-feeding-bg-light: #FDF2EA;
+  --topic-feeding-bg-dark: #211611;
+  --topic-feeding-subtle-light: #F8E7DA;
+  --topic-feeding-subtle-dark: #2C1E16;
+  --topic-feeding-border-light: #E3BEA5;
+  --topic-feeding-border-dark: #664230;
+  --topic-feeding-accent-light: #9A4B22;
+  --topic-feeding-accent-dark: #EAA47A;
+
+  /* Fraldas e Hidratação (Verde-água / Menta fresco) */
+  --topic-diaper-bg-light: #EAF7F4;
+  --topic-diaper-bg-dark: #101E1B;
+  --topic-diaper-subtle-light: #DCF1EC;
+  --topic-diaper-subtle-dark: #152824;
+  --topic-diaper-border-light: #A3D3C8;
+  --topic-diaper-border-dark: #2F5C53;
+  --topic-diaper-accent-light: #0C655D;
+  --topic-diaper-accent-dark: #6FC9B5;
+
+  /* Saúde, Vacinação e Medicamentos (Rosa clínico suave — distinto de alerta crítico) */
+  --topic-health-bg-light: #FBF0F3;
+  --topic-health-bg-dark: #221319;
+  --topic-health-subtle-light: #F6E4E9;
+  --topic-health-subtle-dark: #2D1A22;
+  --topic-health-border-light: #DFB5C2;
+  --topic-health-border-dark: #633847;
+  --topic-health-accent-light: #9E2E52;
+  --topic-health-accent-dark: #EE92AF;
+
+  /* Crescimento e Curvas OMS (Verde-sálvia botânico) */
+  --topic-growth-bg-light: #EFF7EC;
+  --topic-growth-bg-dark: #121E14;
+  --topic-growth-subtle-light: #E3F1DF;
+  --topic-growth-subtle-dark: #17271A;
+  --topic-growth-border-light: #B1D4A5;
+  --topic-growth-border-dark: #375E3B;
+  --topic-growth-accent-light: #2B662D;
+  --topic-growth-accent-dark: #83CF87;
+
+  /* Marcos do Desenvolvimento e M-CHAT (Mel / Âmbar quente) */
+  --topic-milestone-bg-light: #FCF6E5;
+  --topic-milestone-bg-dark: #1F190E;
+  --topic-milestone-subtle-light: #F6ECD3;
+  --topic-milestone-subtle-dark: #2A2213;
+  --topic-milestone-border-light: #DFC686;
+  --topic-milestone-border-dark: #614E28;
+  --topic-milestone-accent-light: #824F0C;
+  --topic-milestone-accent-dark: #E6B65C;
+
+  /* Caderneta da Criança — Passaporte da Cidadania (Lavanda editorial) */
+  --topic-caderneta-bg-light: #F5F0FA;
+  --topic-caderneta-bg-dark: #1A1423;
+  --topic-caderneta-subtle-light: #ECE3F6;
+  --topic-caderneta-subtle-dark: #231C30;
+  --topic-caderneta-border-light: #CBBCE2;
+  --topic-caderneta-border-dark: #4F3F69;
+  --topic-caderneta-accent-light: #5D3B91;
+  --topic-caderneta-accent-dark: #BEA2EB;
+
+  /* Família e Cadastro de Crianças (Azul-céu acolhedor) */
+  --topic-family-bg-light: #ECF5FA;
+  --topic-family-bg-dark: #101B23;
+  --topic-family-subtle-light: #DFEEF7;
+  --topic-family-subtle-dark: #162530;
+  --topic-family-border-light: #AECDE0;
+  --topic-family-border-dark: #315369;
+  --topic-family-accent-light: #1C5A80;
+  --topic-family-accent-dark: #7FBEE5;
+
+  /* Linha do Tempo e Histórico Consolidado (Ardósia mineral) */
+  --topic-timeline-bg-light: #F0F4F6;
+  --topic-timeline-bg-dark: #14191D;
+  --topic-timeline-subtle-light: #E5EDF0;
+  --topic-timeline-subtle-dark: #1C2329;
+  --topic-timeline-border-light: #BFCDD4;
+  --topic-timeline-border-dark: #3A4954;
+  --topic-timeline-accent-light: #36505E;
+  --topic-timeline-accent-dark: #9AB5C4;
+
+  /* Tier 2: Tokens semânticos (padrão claro; fallback obrigatório para navegadores sem light-dark()) */
+  --topic-sleep-bg: var(--topic-sleep-bg-light);
+  --topic-sleep-subtle: var(--topic-sleep-subtle-light);
+  --topic-sleep-border: var(--topic-sleep-border-light);
+  --topic-sleep-accent: var(--topic-sleep-accent-light);
+
+  --topic-feeding-bg: var(--topic-feeding-bg-light);
+  --topic-feeding-subtle: var(--topic-feeding-subtle-light);
+  --topic-feeding-border: var(--topic-feeding-border-light);
+  --topic-feeding-accent: var(--topic-feeding-accent-light);
+
+  --topic-diaper-bg: var(--topic-diaper-bg-light);
+  --topic-diaper-subtle: var(--topic-diaper-subtle-light);
+  --topic-diaper-border: var(--topic-diaper-border-light);
+  --topic-diaper-accent: var(--topic-diaper-accent-light);
+
+  --topic-health-bg: var(--topic-health-bg-light);
+  --topic-health-subtle: var(--topic-health-subtle-light);
+  --topic-health-border: var(--topic-health-border-light);
+  --topic-health-accent: var(--topic-health-accent-light);
+
+  --topic-growth-bg: var(--topic-growth-bg-light);
+  --topic-growth-subtle: var(--topic-growth-subtle-light);
+  --topic-growth-border: var(--topic-growth-border-light);
+  --topic-growth-accent: var(--topic-growth-accent-light);
+
+  --topic-milestone-bg: var(--topic-milestone-bg-light);
+  --topic-milestone-subtle: var(--topic-milestone-subtle-light);
+  --topic-milestone-border: var(--topic-milestone-border-light);
+  --topic-milestone-accent: var(--topic-milestone-accent-light);
+
+  --topic-caderneta-bg: var(--topic-caderneta-bg-light);
+  --topic-caderneta-subtle: var(--topic-caderneta-subtle-light);
+  --topic-caderneta-border: var(--topic-caderneta-border-light);
+  --topic-caderneta-accent: var(--topic-caderneta-accent-light);
+
+  --topic-family-bg: var(--topic-family-bg-light);
+  --topic-family-subtle: var(--topic-family-subtle-light);
+  --topic-family-border: var(--topic-family-border-light);
+  --topic-family-accent: var(--topic-family-accent-light);
+
+  --topic-timeline-bg: var(--topic-timeline-bg-light);
+  --topic-timeline-subtle: var(--topic-timeline-subtle-light);
+  --topic-timeline-border: var(--topic-timeline-border-light);
+  --topic-timeline-accent: var(--topic-timeline-accent-light);
+
+  /* Pontos sutis de categoria (alinhados aos acentos de cada tópico) */
+  --dot-sleep: var(--topic-sleep-accent);
+  --dot-feeding: var(--topic-feeding-accent);
+  --dot-diaper: var(--topic-diaper-accent);
+  --dot-health: var(--topic-health-accent);
+  --dot-growth: var(--topic-growth-accent);
+  --dot-milestone: var(--topic-milestone-accent);
+  --dot-caderneta: var(--topic-caderneta-accent);
+  --dot-family: var(--topic-family-accent);
+  --dot-timeline: var(--topic-timeline-accent);
+
+  /* Aliases legados mapeados aos tokens semânticos de tópico */
   --bg-outer: var(--bg-canvas);
   --bg-surface-elevated: var(--bg-surface-subtle);
   --bg-surface-muted: var(--bg-surface-hover);
   --border-subtle: var(--border-hairline);
-  --cat-sleep: var(--accent-primary);
-  --cat-sleep-bg: var(--accent-soft);
+  --cat-sleep: var(--topic-sleep-accent);
+  --cat-sleep-bg: var(--topic-sleep-bg);
   --cat-sleep-btn-bg: var(--accent-primary);
   --cat-sleep-btn-text: var(--accent-primary-ink);
-  --cat-feeding: var(--dot-feeding);
-  --cat-feeding-bg: var(--bg-surface-subtle);
+  --cat-feeding: var(--topic-feeding-accent);
+  --cat-feeding-bg: var(--topic-feeding-bg);
   --cat-feeding-btn-bg: var(--accent-primary);
   --cat-feeding-btn-text: var(--accent-primary-ink);
-  --cat-diaper: var(--semantic-ok);
-  --cat-diaper-bg: var(--semantic-ok-bg);
+  --cat-diaper: var(--topic-diaper-accent);
+  --cat-diaper-bg: var(--topic-diaper-bg);
   --cat-diaper-btn-bg: var(--accent-primary);
   --cat-diaper-btn-text: var(--accent-primary-ink);
-  --cat-health: var(--semantic-critical);
-  --cat-health-bg: var(--semantic-critical-bg);
+  --cat-health: var(--topic-health-accent);
+  --cat-health-bg: var(--topic-health-bg);
   --cat-health-btn-bg: var(--semantic-critical);
   --cat-health-btn-text: #FFFFFF;
-  --cat-milestone: var(--semantic-warning);
-  --cat-milestone-bg: var(--semantic-warning-bg);
+  --cat-milestone: var(--topic-milestone-accent);
+  --cat-milestone-bg: var(--topic-milestone-bg);
   --cat-milestone-btn-bg: var(--accent-primary);
   --cat-milestone-btn-text: var(--accent-primary-ink);
 
@@ -107,6 +251,106 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Fallback obrigatório para navegadores sem suporte a light-dark() */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --topic-sleep-bg: var(--topic-sleep-bg-dark);
+    --topic-sleep-subtle: var(--topic-sleep-subtle-dark);
+    --topic-sleep-border: var(--topic-sleep-border-dark);
+    --topic-sleep-accent: var(--topic-sleep-accent-dark);
+
+    --topic-feeding-bg: var(--topic-feeding-bg-dark);
+    --topic-feeding-subtle: var(--topic-feeding-subtle-dark);
+    --topic-feeding-border: var(--topic-feeding-border-dark);
+    --topic-feeding-accent: var(--topic-feeding-accent-dark);
+
+    --topic-diaper-bg: var(--topic-diaper-bg-dark);
+    --topic-diaper-subtle: var(--topic-diaper-subtle-dark);
+    --topic-diaper-border: var(--topic-diaper-border-dark);
+    --topic-diaper-accent: var(--topic-diaper-accent-dark);
+
+    --topic-health-bg: var(--topic-health-bg-dark);
+    --topic-health-subtle: var(--topic-health-subtle-dark);
+    --topic-health-border: var(--topic-health-border-dark);
+    --topic-health-accent: var(--topic-health-accent-dark);
+
+    --topic-growth-bg: var(--topic-growth-bg-dark);
+    --topic-growth-subtle: var(--topic-growth-subtle-dark);
+    --topic-growth-border: var(--topic-growth-border-dark);
+    --topic-growth-accent: var(--topic-growth-accent-dark);
+
+    --topic-milestone-bg: var(--topic-milestone-bg-dark);
+    --topic-milestone-subtle: var(--topic-milestone-subtle-dark);
+    --topic-milestone-border: var(--topic-milestone-border-dark);
+    --topic-milestone-accent: var(--topic-milestone-accent-dark);
+
+    --topic-caderneta-bg: var(--topic-caderneta-bg-dark);
+    --topic-caderneta-subtle: var(--topic-caderneta-subtle-dark);
+    --topic-caderneta-border: var(--topic-caderneta-border-dark);
+    --topic-caderneta-accent: var(--topic-caderneta-accent-dark);
+
+    --topic-family-bg: var(--topic-family-bg-dark);
+    --topic-family-subtle: var(--topic-family-subtle-dark);
+    --topic-family-border: var(--topic-family-border-dark);
+    --topic-family-accent: var(--topic-family-accent-dark);
+
+    --topic-timeline-bg: var(--topic-timeline-bg-dark);
+    --topic-timeline-subtle: var(--topic-timeline-subtle-dark);
+    --topic-timeline-border: var(--topic-timeline-border-dark);
+    --topic-timeline-accent: var(--topic-timeline-accent-dark);
+  }
+}
+
+/* Resolução dinâmica via light-dark() quando suportado (acompanha o toggle de tema) */
+@supports (color: light-dark(white, black)) {
+  :root {
+    --topic-sleep-bg: light-dark(var(--topic-sleep-bg-light), var(--topic-sleep-bg-dark));
+    --topic-sleep-subtle: light-dark(var(--topic-sleep-subtle-light), var(--topic-sleep-subtle-dark));
+    --topic-sleep-border: light-dark(var(--topic-sleep-border-light), var(--topic-sleep-border-dark));
+    --topic-sleep-accent: light-dark(var(--topic-sleep-accent-light), var(--topic-sleep-accent-dark));
+
+    --topic-feeding-bg: light-dark(var(--topic-feeding-bg-light), var(--topic-feeding-bg-dark));
+    --topic-feeding-subtle: light-dark(var(--topic-feeding-subtle-light), var(--topic-feeding-subtle-dark));
+    --topic-feeding-border: light-dark(var(--topic-feeding-border-light), var(--topic-feeding-border-dark));
+    --topic-feeding-accent: light-dark(var(--topic-feeding-accent-light), var(--topic-feeding-accent-dark));
+
+    --topic-diaper-bg: light-dark(var(--topic-diaper-bg-light), var(--topic-diaper-bg-dark));
+    --topic-diaper-subtle: light-dark(var(--topic-diaper-subtle-light), var(--topic-diaper-subtle-dark));
+    --topic-diaper-border: light-dark(var(--topic-diaper-border-light), var(--topic-diaper-border-dark));
+    --topic-diaper-accent: light-dark(var(--topic-diaper-accent-light), var(--topic-diaper-accent-dark));
+
+    --topic-health-bg: light-dark(var(--topic-health-bg-light), var(--topic-health-bg-dark));
+    --topic-health-subtle: light-dark(var(--topic-health-subtle-light), var(--topic-health-subtle-dark));
+    --topic-health-border: light-dark(var(--topic-health-border-light), var(--topic-health-border-dark));
+    --topic-health-accent: light-dark(var(--topic-health-accent-light), var(--topic-health-accent-dark));
+
+    --topic-growth-bg: light-dark(var(--topic-growth-bg-light), var(--topic-growth-bg-dark));
+    --topic-growth-subtle: light-dark(var(--topic-growth-subtle-light), var(--topic-growth-subtle-dark));
+    --topic-growth-border: light-dark(var(--topic-growth-border-light), var(--topic-growth-border-dark));
+    --topic-growth-accent: light-dark(var(--topic-growth-accent-light), var(--topic-growth-accent-dark));
+
+    --topic-milestone-bg: light-dark(var(--topic-milestone-bg-light), var(--topic-milestone-bg-dark));
+    --topic-milestone-subtle: light-dark(var(--topic-milestone-subtle-light), var(--topic-milestone-subtle-dark));
+    --topic-milestone-border: light-dark(var(--topic-milestone-border-light), var(--topic-milestone-border-dark));
+    --topic-milestone-accent: light-dark(var(--topic-milestone-accent-light), var(--topic-milestone-accent-dark));
+
+    --topic-caderneta-bg: light-dark(var(--topic-caderneta-bg-light), var(--topic-caderneta-bg-dark));
+    --topic-caderneta-subtle: light-dark(var(--topic-caderneta-subtle-light), var(--topic-caderneta-subtle-dark));
+    --topic-caderneta-border: light-dark(var(--topic-caderneta-border-light), var(--topic-caderneta-border-dark));
+    --topic-caderneta-accent: light-dark(var(--topic-caderneta-accent-light), var(--topic-caderneta-accent-dark));
+
+    --topic-family-bg: light-dark(var(--topic-family-bg-light), var(--topic-family-bg-dark));
+    --topic-family-subtle: light-dark(var(--topic-family-subtle-light), var(--topic-family-subtle-dark));
+    --topic-family-border: light-dark(var(--topic-family-border-light), var(--topic-family-border-dark));
+    --topic-family-accent: light-dark(var(--topic-family-accent-light), var(--topic-family-accent-dark));
+
+    --topic-timeline-bg: light-dark(var(--topic-timeline-bg-light), var(--topic-timeline-bg-dark));
+    --topic-timeline-subtle: light-dark(var(--topic-timeline-subtle-light), var(--topic-timeline-subtle-dark));
+    --topic-timeline-border: light-dark(var(--topic-timeline-border-light), var(--topic-timeline-border-dark));
+    --topic-timeline-accent: light-dark(var(--topic-timeline-accent-light), var(--topic-timeline-accent-dark));
+  }
+}
+
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
 }
@@ -115,16 +359,168 @@
   color-scheme: light;
 }
 
+@supports not (color: light-dark(white, black)) {
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    --topic-sleep-bg: var(--topic-sleep-bg-dark);
+    --topic-sleep-subtle: var(--topic-sleep-subtle-dark);
+    --topic-sleep-border: var(--topic-sleep-border-dark);
+    --topic-sleep-accent: var(--topic-sleep-accent-dark);
+    --topic-feeding-bg: var(--topic-feeding-bg-dark);
+    --topic-feeding-subtle: var(--topic-feeding-subtle-dark);
+    --topic-feeding-border: var(--topic-feeding-border-dark);
+    --topic-feeding-accent: var(--topic-feeding-accent-dark);
+    --topic-diaper-bg: var(--topic-diaper-bg-dark);
+    --topic-diaper-subtle: var(--topic-diaper-subtle-dark);
+    --topic-diaper-border: var(--topic-diaper-border-dark);
+    --topic-diaper-accent: var(--topic-diaper-accent-dark);
+    --topic-health-bg: var(--topic-health-bg-dark);
+    --topic-health-subtle: var(--topic-health-subtle-dark);
+    --topic-health-border: var(--topic-health-border-dark);
+    --topic-health-accent: var(--topic-health-accent-dark);
+    --topic-growth-bg: var(--topic-growth-bg-dark);
+    --topic-growth-subtle: var(--topic-growth-subtle-dark);
+    --topic-growth-border: var(--topic-growth-border-dark);
+    --topic-growth-accent: var(--topic-growth-accent-dark);
+    --topic-milestone-bg: var(--topic-milestone-bg-dark);
+    --topic-milestone-subtle: var(--topic-milestone-subtle-dark);
+    --topic-milestone-border: var(--topic-milestone-border-dark);
+    --topic-milestone-accent: var(--topic-milestone-accent-dark);
+    --topic-caderneta-bg: var(--topic-caderneta-bg-dark);
+    --topic-caderneta-subtle: var(--topic-caderneta-subtle-dark);
+    --topic-caderneta-border: var(--topic-caderneta-border-dark);
+    --topic-caderneta-accent: var(--topic-caderneta-accent-dark);
+    --topic-family-bg: var(--topic-family-bg-dark);
+    --topic-family-subtle: var(--topic-family-subtle-dark);
+    --topic-family-border: var(--topic-family-border-dark);
+    --topic-family-accent: var(--topic-family-accent-dark);
+    --topic-timeline-bg: var(--topic-timeline-bg-dark);
+    --topic-timeline-subtle: var(--topic-timeline-subtle-dark);
+    --topic-timeline-border: var(--topic-timeline-border-dark);
+    --topic-timeline-accent: var(--topic-timeline-accent-dark);
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    --topic-sleep-bg: var(--topic-sleep-bg-light);
+    --topic-sleep-subtle: var(--topic-sleep-subtle-light);
+    --topic-sleep-border: var(--topic-sleep-border-light);
+    --topic-sleep-accent: var(--topic-sleep-accent-light);
+    --topic-feeding-bg: var(--topic-feeding-bg-light);
+    --topic-feeding-subtle: var(--topic-feeding-subtle-light);
+    --topic-feeding-border: var(--topic-feeding-border-light);
+    --topic-feeding-accent: var(--topic-feeding-accent-light);
+    --topic-diaper-bg: var(--topic-diaper-bg-light);
+    --topic-diaper-subtle: var(--topic-diaper-subtle-light);
+    --topic-diaper-border: var(--topic-diaper-border-light);
+    --topic-diaper-accent: var(--topic-diaper-accent-light);
+    --topic-health-bg: var(--topic-health-bg-light);
+    --topic-health-subtle: var(--topic-health-subtle-light);
+    --topic-health-border: var(--topic-health-border-light);
+    --topic-health-accent: var(--topic-health-accent-light);
+    --topic-growth-bg: var(--topic-growth-bg-light);
+    --topic-growth-subtle: var(--topic-growth-subtle-light);
+    --topic-growth-border: var(--topic-growth-border-light);
+    --topic-growth-accent: var(--topic-growth-accent-light);
+    --topic-milestone-bg: var(--topic-milestone-bg-light);
+    --topic-milestone-subtle: var(--topic-milestone-subtle-light);
+    --topic-milestone-border: var(--topic-milestone-border-light);
+    --topic-milestone-accent: var(--topic-milestone-accent-light);
+    --topic-caderneta-bg: var(--topic-caderneta-bg-light);
+    --topic-caderneta-subtle: var(--topic-caderneta-subtle-light);
+    --topic-caderneta-border: var(--topic-caderneta-border-light);
+    --topic-caderneta-accent: var(--topic-caderneta-accent-light);
+    --topic-family-bg: var(--topic-family-bg-light);
+    --topic-family-subtle: var(--topic-family-subtle-light);
+    --topic-family-border: var(--topic-family-border-light);
+    --topic-family-accent: var(--topic-family-accent-light);
+    --topic-timeline-bg: var(--topic-timeline-bg-light);
+    --topic-timeline-subtle: var(--topic-timeline-subtle-light);
+    --topic-timeline-border: var(--topic-timeline-border-light);
+    --topic-timeline-accent: var(--topic-timeline-accent-light);
+  }
+}
+
+/* Tier 3: Escopo contextual por tópico via [data-topic] (sem guerras de especificidade) */
+:where([data-topic="sleep"]) {
+  --topic-bg: var(--topic-sleep-bg);
+  --topic-bg-subtle: var(--topic-sleep-subtle);
+  --topic-border: var(--topic-sleep-border);
+  --topic-accent: var(--topic-sleep-accent);
+}
+
+:where([data-topic="feeding"]) {
+  --topic-bg: var(--topic-feeding-bg);
+  --topic-bg-subtle: var(--topic-feeding-subtle);
+  --topic-border: var(--topic-feeding-border);
+  --topic-accent: var(--topic-feeding-accent);
+}
+
+:where([data-topic="diaper"]) {
+  --topic-bg: var(--topic-diaper-bg);
+  --topic-bg-subtle: var(--topic-diaper-subtle);
+  --topic-border: var(--topic-diaper-border);
+  --topic-accent: var(--topic-diaper-accent);
+}
+
+:where([data-topic="health"]) {
+  --topic-bg: var(--topic-health-bg);
+  --topic-bg-subtle: var(--topic-health-subtle);
+  --topic-border: var(--topic-health-border);
+  --topic-accent: var(--topic-health-accent);
+}
+
+:where([data-topic="growth"]) {
+  --topic-bg: var(--topic-growth-bg);
+  --topic-bg-subtle: var(--topic-growth-subtle);
+  --topic-border: var(--topic-growth-border);
+  --topic-accent: var(--topic-growth-accent);
+}
+
+:where([data-topic="milestone"]) {
+  --topic-bg: var(--topic-milestone-bg);
+  --topic-bg-subtle: var(--topic-milestone-subtle);
+  --topic-border: var(--topic-milestone-border);
+  --topic-accent: var(--topic-milestone-accent);
+}
+
+:where([data-topic="caderneta"]) {
+  --topic-bg: var(--topic-caderneta-bg);
+  --topic-bg-subtle: var(--topic-caderneta-subtle);
+  --topic-border: var(--topic-caderneta-border);
+  --topic-accent: var(--topic-caderneta-accent);
+}
+
+:where([data-topic="family"]) {
+  --topic-bg: var(--topic-family-bg);
+  --topic-bg-subtle: var(--topic-family-subtle);
+  --topic-border: var(--topic-family-border);
+  --topic-accent: var(--topic-family-accent);
+}
+
+:where([data-topic="timeline"]) {
+  --topic-bg: var(--topic-timeline-bg);
+  --topic-bg-subtle: var(--topic-timeline-subtle);
+  --topic-border: var(--topic-timeline-border);
+  --topic-accent: var(--topic-timeline-accent);
+}
+
 @media (forced-colors: active) {
   :root {
     --border-hairline: CanvasText;
     --border-strong: Highlight;
+    --topic-border: CanvasText;
+    --topic-accent: CanvasText;
   }
 
   .surface,
   .card,
+  .surface-subtle,
+  .metric-strip,
+  .metric-cell,
+  details.section-accordion,
+  details.info-disclosure,
   .btn,
   .status-pill,
+  .topic-pill,
   .segmented-btn {
     border: 1px solid CanvasText !important;
   }
@@ -523,11 +919,12 @@ textarea {
    ========================================================================== */
 .surface,
 .card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  background: var(--topic-bg, var(--bg-surface));
+  border: 1px solid var(--topic-border, var(--border-hairline));
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   box-shadow: var(--shadow-subtle);
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
 }
 
 @media (min-width: 640px) {
@@ -539,8 +936,8 @@ textarea {
 
 .surface-subtle,
 .card-elevated {
-  background: var(--bg-surface-subtle);
-  border: none;
+  background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+  border: 1px solid var(--topic-border, transparent);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
 }
@@ -603,14 +1000,15 @@ textarea {
 .metric-strip {
   display: grid;
   grid-template-columns: 1fr;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
+  background: var(--topic-bg, var(--bg-surface));
+  border: 1px solid var(--topic-border, var(--border-hairline));
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-subtle);
 }
 
 .metric-cell {
+  background: var(--topic-bg, transparent);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
@@ -618,7 +1016,7 @@ textarea {
 }
 
 .metric-cell + .metric-cell {
-  border-top: 1px solid var(--border-hairline);
+  border-block-start: 1px solid var(--topic-border, var(--border-hairline));
 }
 
 @media (min-width: 720px) {
@@ -630,8 +1028,8 @@ textarea {
   }
   .metric-strip.cols-3 .metric-cell + .metric-cell,
   .metric-strip.cols-4 .metric-cell + .metric-cell {
-    border-top: none;
-    border-left: 1px solid var(--border-hairline);
+    border-block-start: none;
+    border-inline-start: 1px solid var(--topic-border, var(--border-hairline));
   }
 }
 
@@ -713,7 +1111,36 @@ textarea {
 .cat-dot.feeding { background: var(--dot-feeding); }
 .cat-dot.diaper { background: var(--dot-diaper); }
 .cat-dot.health { background: var(--dot-health); }
+.cat-dot.growth { background: var(--dot-growth); }
 .cat-dot.milestone { background: var(--dot-milestone); }
+.cat-dot.caderneta { background: var(--dot-caderneta); }
+.cat-dot.family { background: var(--dot-family); }
+.cat-dot.timeline { background: var(--dot-timeline); }
+
+/* Identificador textual + visual do tópico (WCAG 1.4.1: nunca apenas cor) */
+.topic-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--topic-accent, var(--text-secondary));
+  margin-block-end: 0.25rem;
+}
+
+.topic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--topic-bg, var(--bg-surface-subtle));
+  color: var(--topic-accent, var(--text-primary));
+  border: 1px solid var(--topic-border, var(--border-hairline));
+}
 
 /* Reservado apenas a células de status semântico em tabelas/alertas */
 .status-pill,
@@ -889,7 +1316,8 @@ textarea {
   flex-wrap: wrap;
   gap: 0.2rem;
   padding: 0.25rem;
-  background: var(--bg-surface-subtle);
+  background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+  border: 1px solid var(--topic-border, transparent);
   border-radius: var(--radius-md);
   max-width: 100%;
 }
@@ -903,7 +1331,7 @@ textarea {
   flex: 1 1 auto;
   min-height: 36px;
   padding: 0.35rem 0.85rem;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
@@ -915,7 +1343,7 @@ textarea {
   justify-content: center;
   gap: 0.4rem;
   white-space: nowrap;
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
 }
 
 .segmented-btn:hover {
@@ -926,6 +1354,12 @@ textarea {
   background: var(--bg-surface);
   color: var(--text-primary);
   box-shadow: var(--shadow-subtle);
+}
+
+.segmented-btn[data-topic].active {
+  background: var(--topic-bg);
+  color: var(--topic-accent);
+  border-color: var(--topic-border);
 }
 
 /* Abas Estilo Fichário (Caderneta e Seções) */
@@ -1125,15 +1559,15 @@ textarea:focus {
 details.info-disclosure,
 details.section-accordion {
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  border: 1px solid var(--topic-border, var(--border-hairline));
+  background: var(--topic-bg, var(--bg-surface));
   overflow: hidden;
 }
 
 details.info-disclosure {
   margin-top: var(--space-4);
-  background: var(--bg-surface-subtle);
-  border-color: transparent;
+  background: var(--topic-bg-subtle, var(--bg-surface-subtle));
+  border-color: var(--topic-border, transparent);
 }
 
 details.section-accordion + details.section-accordion {
@@ -1190,7 +1624,7 @@ details.section-accordion[open] > summary::before {
 }
 
 details.section-accordion[open] > summary {
-  border-bottom: 1px solid var(--border-hairline);
+  border-block-end: 1px solid var(--topic-border, var(--border-hairline));
 }
 
 details::details-content {
@@ -1387,7 +1821,12 @@ dialog.sheet-dialog::backdrop {
 
   .surface,
   .card,
-  .metric-strip {
+  .surface-subtle,
+  .metric-strip,
+  .metric-cell,
+  details.section-accordion,
+  details.info-disclosure {
+    background: #FFFFFF !important;
     box-shadow: none;
     border-color: #CBD5E1;
   }

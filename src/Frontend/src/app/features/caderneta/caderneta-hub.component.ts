@@ -112,9 +112,13 @@ type CadernetaSectionTab =
     }
   `],
   template: `
-    <div class="stack">
+    <div class="stack" data-topic="caderneta">
       <header class="caderneta-masthead">
         <div>
+          <div class="topic-eyebrow">
+            <span class="cat-dot caderneta" aria-hidden="true"></span>
+            <span>Caderneta da Criança · Documento oficial</span>
+          </div>
           <h1 class="caderneta-title">Caderneta da Criança</h1>
           <p class="section-subtitle">
             Passaporte da Cidadania de <strong>{{ babyStore.activeBaby().name }}</strong> · 5ª edição oficial do Ministério da Saúde
